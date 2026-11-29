@@ -1,0 +1,8 @@
+MIDlet-1: Rubik, Rubik.png, Startup
+MIDlet-Jar-Size: 5445
+MIDlet-Jar-URL: Rubik.jar
+MIDlet-Name: Rubik
+MIDlet-Vendor: Unknown
+MIDlet-Version: 1.0
+MicroEdition-Configuration: CLDC-1.0
+MicroEdition-Profile: MIDP-1.0

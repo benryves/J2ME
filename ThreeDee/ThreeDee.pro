@@ -1,0 +1,4 @@
+-libraryjars G:\Nokia\WTK21\wtklib\devices\Nokia_3510i_MIDP_SDK_v1_0\lib\classes.zip
+-injars G:\Nokia\WTK21\apps\ThreeDee\bin\ThreeDee.jar
+-outjar C:\DOCUME~1\Owner\LOCALS~1\Temp\ThreeDee.jar
+-keep public class * extends javax.microedition.midlet.MIDlet 

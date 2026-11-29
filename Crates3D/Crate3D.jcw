@@ -1,0 +1,16 @@
+<?xml?>
+<workspace>
+	<settings>
+		<label>Crate3D</label>
+	</settings>
+	<users>
+		<user>
+			<path>Crate3D.jcu</path>
+		</user>
+	</users>
+	<projects>
+		<project>
+			<path>Crate3D.jcp</path>
+		</project>
+	</projects>
+</workspace>
