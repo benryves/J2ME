@@ -25,11 +25,11 @@ echo *** Creating directories ***
 if not exist ..\tmpclasses md ..\tmpclasses
 if not exist ..\classes md ..\classes
 
-rem echo *** Compiling source files ***
-rem %JAVAC% -bootclasspath %CLDCAPI%;%MIDPAPI% -source 1.3 -target 1.3 -d ..\tmpclasses -classpath ..\tmpclasses %JAVA_FILES%
+echo *** Compiling source files ***
+%JAVAC% -bootclasspath %CLDCAPI%;%MIDPAPI% -source 1.3 -target 1.3 -d ..\tmpclasses -classpath ..\tmpclasses %JAVA_FILES%
 
-rem echo *** Preverifying class files ***
-rem %PREVERIFY% -classpath %CLDCAPI%;%MIDPAPI%;..\tmpclasses -d ..\classes ..\tmpclasses
+echo *** Preverifying class files ***
+%PREVERIFY% -classpath %CLDCAPI%;%MIDPAPI%;..\tmpclasses -d ..\classes ..\tmpclasses
 
 echo *** Jaring preverified class files ***
 %JAR% cmf MANIFEST.MF %PROJECT%.jar -C ..\classes .
