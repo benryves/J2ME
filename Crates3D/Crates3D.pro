@@ -1,4 +1,0 @@
--libraryjars G:\Nokia\WTK21\lib\midpapi10.jar;G:\Nokia\WTK21\lib\cldcapi10.jar
--injars G:\Nokia\WTK21\apps\Crates3D\bin\Crates3D.jar
--outjar C:\DOCUME~1\Owner\LOCALS~1\Temp\Crates3D.jar
--keep public class * extends javax.microedition.midlet.MIDlet 

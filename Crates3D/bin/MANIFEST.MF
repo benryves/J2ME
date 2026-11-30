@@ -1,8 +1,6 @@
 MIDlet-1: Crates3D, images/mover3b.png, Startup
 MIDlet-Description: 3D Puzzle Game
 MIDlet-Info-URL: http://www.benryves.com
-MIDlet-Jar-Size: 23496
-MIDlet-Jar-URL: Crates3D.jar
 MIDlet-Name: Crates3D
 MIDlet-Vendor: Ben Ryves
 MIDlet-Version: 1.0
