@@ -27,16 +27,20 @@ if not exist ..\classes md ..\classes
 
 echo *** Compiling source files ***
 %JAVAC% -bootclasspath %CLDCAPI%;%MIDPAPI% -source 1.3 -target 1.3 -d ..\tmpclasses -classpath ..\tmpclasses %JAVA_FILES%
+if %errorlevel% neq 0 goto end
 
 echo *** Preverifying class files ***
 %PREVERIFY% -classpath %CLDCAPI%;%MIDPAPI%;..\tmpclasses -d ..\classes ..\tmpclasses
+if %errorlevel% neq 0 goto end
 
 echo *** Jaring preverified class files ***
 %JAR% cmf MANIFEST.MF %PROJECT%.jar -C ..\classes .
+if %errorlevel% neq 0 goto end
 
 if exist ..\res (
-    echo *** Jaring resource files ***
-    %JAR% uf %PROJECT%.jar -C ..\res .
+	echo *** Jaring resource files ***
+	%JAR% uf %PROJECT%.jar -C ..\res .
+	if %errorlevel% neq 0 goto end
 )
 
 echo *** Creating Jad file ***
