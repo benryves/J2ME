@@ -1,0 +1,7 @@
+Manifest-Version: 1.0
+MicroEdition-Configuration: CLDC-1.0
+MIDlet-Name: Rubik
+MIDlet-Vendor: Ben Ryves
+MIDlet-1: Rubik, Rubik.png, Startup
+MIDlet-Version: 1.0
+MicroEdition-Profile: MIDP-1.0
