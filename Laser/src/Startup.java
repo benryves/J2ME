@@ -23,16 +23,16 @@ public class Startup extends MIDlet implements CommandListener {
 	
 	Command g = new Command("Select Level", 1, 0);
 	
-	private b h;
+	private TitleScreen h;
 	
-	private a i;
+	private GameScreen i;
 	
 	protected final void startApp() throws MIDletStateChangeException {
-		this.h = new b();
+		this.h = new TitleScreen();
 		this.h.addCommand(this.b);
 		this.h.addCommand(this.d);
 		this.h.setCommandListener(this);
-		this.i = new a();
+		this.i = new GameScreen();
 		this.i.addCommand(this.e);
 		this.i.addCommand(this.f);
 		this.i.addCommand(this.g);

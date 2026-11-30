@@ -6,7 +6,7 @@ import javax.microedition.lcdui.Graphics;
 import javax.microedition.lcdui.Image;
 import javax.microedition.lcdui.List;
 
-public final class a extends Canvas implements Runnable {
+public final class GameScreen extends Canvas implements Runnable {
 	int a = getHeight();
 	
 	int b = getWidth();
@@ -64,7 +64,7 @@ public final class a extends Canvas implements Runnable {
 		this.z = paramCommandListener;
 	}
 	
-	public a() {
+	public GameScreen() {
 		try {
 			w = Image.createImage("/tiles.png");
 			x = Image.createImage("/welldone.png");

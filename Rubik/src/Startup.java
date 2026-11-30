@@ -6,7 +6,7 @@ import javax.microedition.midlet.MIDletStateChangeException;
 public class Startup extends MIDlet {
 	protected final void startApp() throws MIDletStateChangeException {
 		Display display;
-		(display = Display.getDisplay(this)).setCurrent((Displayable)new a());
+		(display = Display.getDisplay(this)).setCurrent((Displayable)new GameScreen());
 	}
 	
 	protected final void destroyApp(boolean paramBoolean) throws MIDletStateChangeException {}

@@ -3,7 +3,7 @@ import javax.microedition.lcdui.Canvas;
 import javax.microedition.lcdui.Graphics;
 import javax.microedition.lcdui.Image;
 
-final class b extends Canvas implements Runnable {
+final class TitleScreen extends Canvas implements Runnable {
 	Image a;
 	
 	String[] b = new String[] { "BETA VERSION", "J2ME Version:", "Ben Ryves", "Original Game Idea:", "Kevin Ng", "Levels:", "badja", "", "www.benryves.com", "" };
@@ -49,7 +49,7 @@ final class b extends Canvas implements Runnable {
 		} 
 	}
 	
-	public b() {
+	public TitleScreen() {
 		try {
 			this.a = Image.createImage("/title.png");
 		} catch (IOException iOException) {}
