@@ -41,15 +41,15 @@ public class Startup extends MIDlet implements CommandListener {
 		(display = Display.getDisplay(this)).setCurrent((Displayable)this.h);
 	}
 	
-	public final void a(int paramInt) {
+	public final void a(int levelIndex) {
 		try {
 			InputStream inputStream = getClass().getResourceAsStream("/levels");
-			byte b1;
-			for (b1 = 0; b1 < paramInt * 96; b1++)
+			int b1;
+			for (b1 = 0; b1 < levelIndex * 96; b1++)
 				inputStream.read(); 
 			for (b1 = 0; b1 < 8; b1++) {
 				for (byte b2 = 0; b2 < 12; b2++)
-					this.i.v[b2][b1] = inputStream.read(); 
+					this.i.board[b2][b1] = inputStream.read(); 
 			} 
 			inputStream.close();
 			return;
@@ -80,21 +80,21 @@ public class Startup extends MIDlet implements CommandListener {
 		} 
 		if (paramCommand == this.f) {
 			a(this.a);
-			this.i.q = false;
-			this.i.o = false;
+			this.i.selectingLevel = false;
+			this.i.gameOver = false;
 			this.i.repaint();
 			return;
 		} 
 		if (paramCommand == this.d || paramCommand == this.g) {
-			this.i.r = this.a;
-			this.i.q = true;
+			this.i.levelIndex = this.a;
+			this.i.selectingLevel = true;
 			display.setCurrent((Displayable)this.i);
 			return;
 		} 
 		if (paramCommand == List.SELECT_COMMAND) {
-			this.a = this.i.r;
+			this.a = this.i.levelIndex;
 			a(this.a);
-			this.i.q = false;
+			this.i.selectingLevel = false;
 		} 
 	}
 	
