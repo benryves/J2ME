@@ -97,16 +97,16 @@ public final class GameScreen extends Canvas implements Runnable {
 		} 
 		this.j = Image.createImage(this.b, this.a);
 		this.i = this.j.getGraphics();
-		for (byte b1 = 0; b1 < 64; b1++) {
+		for (int b1 = 0; b1 < 64; b1++) {
 			this.u[b1] = this.t[b1];
 			this.u[b1 + 64] = this.t[63 - b1];
 			this.u[b1 + 128] = -this.t[b1];
 			this.u[b1 + 192] = -this.t[63 - b1];
 		} 
 		Random random = new Random();
-		byte b2;
+		int b2;
 		for (b2 = 1; b2 < 7; b2++) {
-			for (byte b = 0; b < 9; b++) {
+			for (int b = 0; b < 9; b++) {
 				boolean bool = false;
 				while (!bool) {
 					int i = Math.abs(random.nextInt()) % 3;
@@ -120,8 +120,8 @@ public final class GameScreen extends Canvas implements Runnable {
 			} 
 		} 
 		for (b2 = 0; b2 < 6; b2++) {
-			for (byte b = 0; b < 3; b++) {
-				for (byte b3 = 0; b3 < 3; b3++)
+			for (int b = 0; b < 3; b++) {
+				for (int b3 = 0; b3 < 3; b3++)
 					this.D[b2][b][b3] = this.D[b2][b][b3] - 1; 
 			} 
 		} 
@@ -141,9 +141,9 @@ public final class GameScreen extends Canvas implements Runnable {
 	
 	final void a(int paramInt) {
 		int[] arrayOfInt = { this.D[0][0][paramInt], this.D[0][1][paramInt], this.D[0][2][paramInt] };
-		byte b;
+		int b;
 		for (b = 0; b < 3; b++) {
-			for (byte b1 = 0; b1 < 3; b1++)
+			for (int b1 = 0; b1 < 3; b1++)
 				this.D[this.E[b]][b1][paramInt] = this.D[this.E[b + 1]][b1][paramInt]; 
 		} 
 		for (b = 0; b < 3; b++)
@@ -153,9 +153,9 @@ public final class GameScreen extends Canvas implements Runnable {
 			if (paramInt == 2)
 				b = 5; 
 			int[][] arrayOfInt1 = new int[3][3];
-			for (byte b1 = 0; b1 < 2; b1++) {
-				for (byte b2 = 0; b2 < 3; b2++) {
-					for (byte b3 = 0; b3 < 3; b3++) {
+			for (int b1 = 0; b1 < 2; b1++) {
+				for (int b2 = 0; b2 < 3; b2++) {
+					for (int b3 = 0; b3 < 3; b3++) {
 						if (b1 == 0) {
 							arrayOfInt1[b2][b3] = this.D[b][b2][b3];
 						} else if (paramInt == 2) {
@@ -200,14 +200,14 @@ public final class GameScreen extends Canvas implements Runnable {
 	}
 	
 	final void a(long[][] paramArrayOflong, int paramInt) {
-		byte b;
+		int b;
 		for (b = 0; b < 3; b++) {
-			for (byte b1 = 0; b1 < 3; b1++)
+			for (int b1 = 0; b1 < 3; b1++)
 				this.M[b][b1] = paramArrayOflong[b][b1]; 
 		} 
 		b(this.M, paramInt);
 		for (b = 0; b < 3; b++) {
-			for (byte b1 = 0; b1 < 3; b1++)
+			for (int b1 = 0; b1 < 3; b1++)
 				this.M[b][b1] = paramArrayOflong[(b + 1) % 4][b1]; 
 		} 
 		for (b = 0; b < 3; b++) {
@@ -243,7 +243,7 @@ public final class GameScreen extends Canvas implements Runnable {
 			while (paramArrayOfint[j][1] > k)
 				j--; 
 			if (i <= j) {
-				for (byte b = 0; b < 2; b++) {
+				for (int b = 0; b < 2; b++) {
 					int m = paramArrayOfint[i][b];
 					paramArrayOfint[i][b] = paramArrayOfint[j][b];
 					paramArrayOfint[j][b] = m;
@@ -269,7 +269,7 @@ public final class GameScreen extends Canvas implements Runnable {
 		long l5 = l2 * l3 - l1 * l4;
 		int i = 0;
 		if (paramArrayOflong[0][2] > 0L && paramArrayOflong[1][2] > 0L && paramArrayOflong[2][2] > 0L) {
-			for (byte b = 0; b < 3; b++) {
+			for (int b = 0; b < 3; b++) {
 				long l = paramArrayOflong[b][2] * 256L;
 				paramArrayOflong[b][0] = this.c - paramArrayOflong[b][0] * this.v / l;
 				paramArrayOflong[b][1] = this.d - paramArrayOflong[b][1] * this.v / l;
@@ -306,18 +306,18 @@ public final class GameScreen extends Canvas implements Runnable {
 		} else {
 			this.m = 2;
 		} 
-		byte b = 0;
+		int b = 0;
 		while (b < 6) {
-			for (byte b1 = -1; b1 < 2; b1 += 2) {
+			for (int b1 = -1; b1 < 2; b1 += 2) {
 				int j = b1 * 100;
-				for (byte b2 = -1; b2 < 2; b2++) {
+				for (int b2 = -1; b2 < 2; b2++) {
 					int k = b2;
 					if (b == 2 || b == 3)
 						k *= -1; 
 					k++;
 					int m = b1 * b2 * 64 - 26;
 					int n = b1 * b2 * 64 + 26;
-					byte b3 = -1;
+					int b3 = -1;
 					while (true) {
 						boolean bool;
 						if (b3 < 2) {
@@ -345,7 +345,7 @@ public final class GameScreen extends Canvas implements Runnable {
 	}
 	
 	final void a(long[] paramArrayOflong1, long[] paramArrayOflong2, long[][] paramArrayOflong) {
-		for (byte b = 0; b < 3; b++)
+		for (int b = 0; b < 3; b++)
 			paramArrayOflong2[b] = (paramArrayOflong1[0] * paramArrayOflong[0][b] + paramArrayOflong1[1] * paramArrayOflong[1][b] + paramArrayOflong1[2] * paramArrayOflong[2][b]) / 512L; 
 	}
 	
@@ -374,8 +374,8 @@ public final class GameScreen extends Canvas implements Runnable {
 	}
 	
 	final void a(long[][] paramArrayOflong1, long[][] paramArrayOflong2, long[][] paramArrayOflong3) {
-		for (byte b = 0; b < 3; b++) {
-			for (byte b1 = 0; b1 < 3; b1++)
+		for (int b = 0; b < 3; b++) {
+			for (int b1 = 0; b1 < 3; b1++)
 				paramArrayOflong3[b][b1] = (paramArrayOflong1[b][0] * paramArrayOflong2[0][b1] + paramArrayOflong1[b][1] * paramArrayOflong2[1][b1] + paramArrayOflong1[b][2] * paramArrayOflong2[2][b1]) / 128L; 
 		} 
 	}
@@ -401,7 +401,7 @@ public final class GameScreen extends Canvas implements Runnable {
 			} 
 			if (i == 5) {
 				if (this.s) {
-					for (byte b = 0; b < 3; b++)
+					for (int b = 0; b < 3; b++)
 						a(this.m); 
 					this.p = 63;
 					this.q = 0;
