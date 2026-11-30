@@ -300,35 +300,124 @@ public final class GameScreen extends Canvas implements Runnable {
 		} else {
 			this.m = 2;
 		} 
-		int b = 0;
-		while (b < 6) {
-			for (int b1 = -1; b1 < 2; b1 += 2) {
-				int j = b1 * 100;
-				for (int b2 = -1; b2 < 2; b2++) {
-					int k = b2;
-					if (b == 2 || b == 3)
-						k *= -1; 
-					k++;
-					int m = b1 * b2 * 64 - 26;
-					int n = b1 * b2 * 64 + 26;
-					int b3 = -1;
-					/*while (true) {
-						boolean bool;
-						if (b3 < 2) {
-							if (this.p != 0)
-								if (this.q != 0 || (b3 + 1 != this.m && (this.m != 0 || b != 4) && (this.m != 2 || b != 5))) {
-									if (this.q == 1);
-								} else {
-								
-								}  
+
+		int i1 = 0;
+		int i3;
+		while (i1 < 6) {
+			for (int i2 = -1; i2 < 2; i2 += 2)
+			{
+				i3 = i2 * 100;
+				for (int i4 = -1; i4 < 2; i4++)
+				{
+					int i5 = i4;
+					if ((i1 == 2) || (i1 == 3)) {
+						i5 *= -1;
+					}
+					i5++;
+					int i6 = i2 * i4 * 64 - 26;
+					int i7 = i2 * i4 * 64 + 26;
+					//label439:
+					for (int i8 = -1; i8 < 2; i8++)
+					{
+						if (this.p != 0) {
+							if ((this.q != 0) || ((i8 + 1 != this.m) && ((this.m != 0) || (i1 != 4)) && ((this.m != 2) || (i1 != 5)))) {
+								//break label439; ???
+							}
+						}
+
+						int i9;
+						if ((i9 = this.q == 1 ? 1 : 0) != 0) {
+							a(this.w[i1], this.x, this.z);
 						} else {
-							break;
-						} 
-					} */
-				} 
-				b++;
-			} 
-		} 
+							a(this.w[i1], this.x, this.y);
+						}
+						int i10 = i8 * 64 - 26;
+						int i11 = i8 * 64 + 26;
+						this.K[0][0] = i6;
+						this.K[0][1] = i10;
+						this.K[0][2] = i3;
+						this.K[1][0] = i6;
+						this.K[1][1] = i11;
+						this.K[1][2] = i3;
+						this.K[2][0] = i7;
+						this.K[2][1] = i10;
+						this.K[2][2] = i3;
+						this.K[3][0] = i7;
+						this.K[3][1] = i11;
+						this.K[3][2] = i3;
+						int i12;
+						if ((i1 == 2) || (i1 == 3)) {
+							i12 = 0;
+						}
+						long l1;
+						i12 = 0; // ???
+						while (i12 < 4)
+						{
+							l1 = this.K[i12][0];
+							this.K[i12][0] = this.K[i12][2];
+							this.K[i12][2] = l1;
+							i12++;
+							continue; // ???
+							/*if ((i1 == 4) || (i1 == 5)) {
+								for (i12 = 0; i12 < 4; i12++)
+								{
+									l1 = this.K[i12][1];
+									this.K[i12][1] = this.K[i12][2];
+									this.K[i12][2] = l1;
+								}
+							}*/
+						}
+						if ((i1 == 0) || (i1 == 3) || (i1 == 5)) {
+							for (i12 = 0; i12 < 3; i12++)
+							{
+								l1 = this.K[1][i12];
+								this.K[1][i12] = this.K[2][i12];
+								this.K[2][i12] = l1;
+							}
+						}
+						for (int i13 = 0; i13 < 4; i13++)
+						{
+							if (i9 != 0) {
+								a(this.K[i13], this.L[i13], this.z);
+							} else {
+								a(this.K[i13], this.L[i13], this.y);
+							}
+							this.L[i13][2] += this.o;
+						}
+						int faceColour = this.F[this.D[i1][i5][(i8 + 1)]];
+						if ((i1 != this.k) || (i5 != this.l) || (i8 + 1 != this.m))
+						{
+							int i14 = (int)(64L + this.x[2]) * 4;
+							int i15 = (faceColour & 0xFF) - i14;
+							int i16 = (faceColour >>= 8 & 0xFF) - i14;
+							int i17;
+							if ((i17 = (faceColour >>= 8 & 0xFF) - i14) < 0) {
+								i17 = 0;
+							}
+							if (i16 < 0) {
+								i16 = 0;
+							}
+							if (i15 < 0) {
+								i15 = 0;
+							}
+							if (i17 > 255) {
+								i17 = 255;
+							}
+							if (i16 > 255) {
+								i16 = 255;
+							}
+							if (i15 > 255) {
+								i15 = 255;
+							}
+							faceColour = (i17 << 16) + (i16 << 8) + i15;
+						}
+						a(this.L, faceColour);
+					}
+				}
+				i1++;
+			}
+		}
+
 		quicksort(this.zBuffer, 0, this.triangleListIndex / 2);
 		for (int i = this.triangleListIndex - 1; i >= 0; i--) {
 			int j = this.zBuffer[i][0];
