@@ -183,7 +183,7 @@ public final class GameScreen extends Canvas implements Runnable {
 			int j;
 			for (j = 0; j < 8; j++) {
 				int k = this.boardOriginX;
-				for (byte b = 0; b < 12; b++) {
+				for (int b = 0; b < 12; b++) {
 					if (this.board[b][j] != 0) {
 						paramGraphics.setClip(k, i, 10, 10);
 						paramGraphics.drawImage(imgTiles, k - (this.board[b][j] - 1) * 10, i, 20);
@@ -216,7 +216,7 @@ public final class GameScreen extends Canvas implements Runnable {
 					paramGraphics.drawImage(imgWellDone, this.scrXCentre, this.scrYCentre, 3); 
 			} 
 		} else {
-			for (byte b = -3; b <= 3; b++) {
+			for (int b = -3; b <= 3; b++) {
 				int i = 255 - Math.abs(b * 70);
 				paramGraphics.setColor(i | i << 8 | i << 16);
 				int j;

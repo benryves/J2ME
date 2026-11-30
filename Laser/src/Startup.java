@@ -48,7 +48,7 @@ public class Startup extends MIDlet implements CommandListener {
 			for (b1 = 0; b1 < levelIndex * 96; b1++)
 				inputStream.read(); 
 			for (b1 = 0; b1 < 8; b1++) {
-				for (byte b2 = 0; b2 < 12; b2++)
+				for (int b2 = 0; b2 < 12; b2++)
 					this.i.board[b2][b1] = inputStream.read(); 
 			} 
 			inputStream.close();
