@@ -1,3 +1,4 @@
 *.jad
 *.jar
+/*/classes
 /*/tmpclasses
