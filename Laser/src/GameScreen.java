@@ -8,14 +8,19 @@ import javax.microedition.lcdui.List;
 
 public final class GameScreen extends Canvas implements Runnable {
 	
-	int scrWidth = getWidth();
-	int scrHeight = getHeight();
+	public final int BOARD_WIDTH = 12;
+	public final int BOARD_HEIGHT = 8;
 	
-	int scrXCentre = this.scrWidth / 2;
-	int scrYCentre = this.scrHeight / 2;
+	int scrWidth;
+	int scrHeight;
 	
-	int boardOriginX = this.scrXCentre - (12 * 10) / 2;
-	int boardOriginY = this.scrYCentre - (8 * 10) / 2;
+	int scrXCentre;
+	int scrYCentre;
+	
+	int tileSize;
+	
+	int boardOriginX;
+	int boardOriginY;
 	
 	int cursorX = 0;
 	int cursorY = 0;
@@ -35,12 +40,12 @@ public final class GameScreen extends Canvas implements Runnable {
 	boolean selectingLevel = true;
 	int levelIndex = 0;
 	
-	Image bufferImage = Image.createImage(this.scrWidth, this.scrHeight);
-	Graphics buffer = this.bufferImage.getGraphics();
+	Image bufferImage;
+	Graphics buffer;
 	
 	Thread thread;
 	
-	public int[][] board = new int[12][8];
+	public int[][] board = new int[BOARD_WIDTH][BOARD_HEIGHT];
 	
 	private CommandListener commandListener;
 	
@@ -54,11 +59,31 @@ public final class GameScreen extends Canvas implements Runnable {
 	}
 	
 	public GameScreen() {
+		
+		this.scrWidth = getWidth();
+		this.scrHeight = getHeight();
+		
+		this.scrXCentre = this.scrWidth / 2;
+		this.scrYCentre = this.scrHeight / 2;
+		
+		int[] tileSizes = new int[] { 20, 10 };
+		for (int i = 0; i < tileSizes.length; ++i) {
+			this.tileSize = tileSizes[i];
+			if (this.tileSize * BOARD_WIDTH <= this.scrWidth && this.tileSize * BOARD_HEIGHT <= this.scrHeight) break;
+		}
+		
+		this.boardOriginX = this.scrXCentre - (BOARD_WIDTH * this.tileSize) / 2;
+		this.boardOriginY = this.scrYCentre - (BOARD_HEIGHT * this.tileSize) / 2;
+		
 		try {
-			imgTiles = Image.createImage("/tiles.png");
-			imgWellDone = Image.createImage("/welldone.png");
-			imgSelectLevel = Image.createImage("/selectlevel.png");
+			this.imgTiles = Image.createImage("/tiles" + this.tileSize + ".png");
+			this.imgWellDone = Image.createImage("/welldone.png");
+			this.imgSelectLevel = Image.createImage("/selectlevel.png");
 		} catch (IOException iOException) {}
+		
+		this.bufferImage = Image.createImage(this.scrWidth, this.scrHeight);
+		this.buffer = this.bufferImage.getGraphics();
+		
 		this.thread = new Thread(this);
 		this.thread.start();
 	}
@@ -82,7 +107,7 @@ public final class GameScreen extends Canvas implements Runnable {
 		if (this.laserFired) {
 			this.laserX += this.laserDX;
 			this.laserY += this.laserDY;
-			if (this.laserX >= 0 && this.laserX < 12 && this.laserY >= 0 && this.laserY < 8) {
+			if (this.laserX >= 0 && this.laserX < BOARD_WIDTH && this.laserY >= 0 && this.laserY < BOARD_HEIGHT) {
 				if (this.board[this.laserX][this.laserY] != 0) {
 					this.laserFired = false;
 					int i = this.board[this.laserX][this.laserY];
@@ -177,31 +202,30 @@ public final class GameScreen extends Canvas implements Runnable {
 		(paramGraphics = this.buffer).setColor(0);
 		paramGraphics.fillRect(0, 0, this.scrWidth, this.scrHeight);
 		if (!this.selectingLevel) {
-			int i = this.boardOriginY;
-			int j;
-			for (j = 0; j < 8; j++) {
-				int k = this.boardOriginX;
-				for (int b = 0; b < 12; b++) {
-					if (this.board[b][j] != 0) {
-						paramGraphics.setClip(k, i, 10, 10);
-						paramGraphics.drawImage(imgTiles, k - (this.board[b][j] - 1) * 10, i, 20);
+			int clipY = this.boardOriginY;
+			for (int y = 0; y < BOARD_HEIGHT; y++) {
+				int clipX = this.boardOriginX;
+				for (int x = 0; x < BOARD_WIDTH; x++) {
+					if (this.board[x][y] != 0) {
+						paramGraphics.setClip(clipX, clipY, this.tileSize, this.tileSize);
+						paramGraphics.drawImage(imgTiles, clipX - (this.board[x][y] - 1) * this.tileSize, clipY, Graphics.TOP | Graphics.LEFT);
 					} 
-					k += 10;
+					clipX += this.tileSize;
 				} 
-				i += 10;
+				clipY += this.tileSize;
 			} 
-			paramGraphics.setClip(this.boardOriginX + 10 * this.cursorX, this.boardOriginY + 10 * this.cursorY, 10, 10);
-			paramGraphics.drawImage(imgTiles, this.boardOriginX + (10 * this.cursorX) - 10 * (38 + this.cursorFrame), this.boardOriginY + 10 * this.cursorY, 20);
+			paramGraphics.setClip(this.boardOriginX + this.tileSize * this.cursorX, this.boardOriginY + this.tileSize * this.cursorY, this.tileSize, this.tileSize);
+			paramGraphics.drawImage(imgTiles, this.boardOriginX + (this.tileSize * this.cursorX) - this.tileSize * (38 + this.cursorFrame), this.boardOriginY + this.tileSize * this.cursorY, Graphics.TOP | Graphics.LEFT);
 			if (this.laserFired) {
-				j = this.board[this.laserX][this.laserY];
+				int j = this.board[this.laserX][this.laserY];
 				int k = 0;
 				if (j == 0 && this.laserDX == 0) {
 					k = 1;
 				} else if (j > 10 && j < 15) {
 					k = j - 9;
 				} 
-				paramGraphics.setClip(this.boardOriginX + 10 * this.laserX, this.boardOriginY + 10 * this.laserY, 10, 10);
-				paramGraphics.drawImage(imgTiles, this.boardOriginX + (10 * this.laserX) - 10 * (32 + k), this.boardOriginY + 10 * this.laserY, 20);
+				paramGraphics.setClip(this.boardOriginX + this.tileSize * this.laserX, this.boardOriginY + this.tileSize * this.laserY, this.tileSize, this.tileSize);
+				paramGraphics.drawImage(imgTiles, this.boardOriginX + (this.tileSize * this.laserX) - this.tileSize * (32 + k), this.boardOriginY + this.tileSize * this.laserY, Graphics.TOP | Graphics.LEFT);
 			} 
 			paramGraphics.setClip(0, 0, this.scrHeight, this.scrHeight);
 			if (this.gameOver) {
@@ -306,7 +330,7 @@ public final class GameScreen extends Canvas implements Runnable {
 					int k = this.cursorX + 1;
 					do {
 						k++;
-					} while ((this.board[k][this.cursorY] == 5 || this.board[k][this.cursorY] == 31) && k < 12);
+					} while ((this.board[k][this.cursorY] == 5 || this.board[k][this.cursorY] == 31) && k < BOARD_WIDTH);
 					if ((this.board[k][this.cursorY] == 1 || this.board[k][this.cursorY] == 3) && this.board[k - 1][this.cursorY] != 31) {
 						this.board[k - 1][this.cursorY] = this.board[k][this.cursorY];
 						this.board[k][this.cursorY] = 5;
@@ -326,7 +350,7 @@ public final class GameScreen extends Canvas implements Runnable {
 					int k = this.cursorY + 1;
 					do {
 						k++;
-					} while ((this.board[this.cursorX][k] == 6 || this.board[this.cursorX][k] == 32) && k < 8);
+					} while ((this.board[this.cursorX][k] == 6 || this.board[this.cursorX][k] == 32) && k < BOARD_HEIGHT);
 					if ((this.board[this.cursorX][k] == 2 || this.board[this.cursorX][k] == 4) && this.board[this.cursorX][k - 1] != 32) {
 						this.board[this.cursorX][k - 1] = this.board[this.cursorX][k];
 						this.board[this.cursorX][k] = 6;
@@ -345,7 +369,7 @@ public final class GameScreen extends Canvas implements Runnable {
 	}
 	
 	final void moveBlock(int x, int y, int dx, int dy) {
-		if (x + dx >= 0 && x + dx < 12 && y + dy >= 0 && y + dy < 8 && (
+		if (x + dx >= 0 && x + dx < BOARD_WIDTH && y + dy >= 0 && y + dy < BOARD_HEIGHT && (
 			this.board[x + dx][y + dy] == 0 ||
 			(this.board[x][y] == 11 && this.board[x + dx][y + dy] == 13) ||
 			(this.board[x][y] == 13 && this.board[x + dx][y + dy] == 11) ||
