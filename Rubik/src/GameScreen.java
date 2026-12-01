@@ -64,7 +64,7 @@ public final class GameScreen extends Canvas implements Runnable {
 	
 	int[] E = new int[] { 0, 2, 1, 3 };
 	
-	int[] stickerPalette = new int[] { 0xFFFFFF, 0x000099, 0x009900, 0xFFFF66, 0xFFFF66, 0xCC0000 };
+	int[] stickerPalette = new int[] { 0xFFFFFF, 0x000099, 0x009900, 0xFFFF66, 0xFF6633, 0xCC0000 };
 	
 	int maxTriangleCount = 256;
 	
