@@ -1,0 +1,49 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"type": "shell",
+			"label": "WTK: build",
+			"command": "build",
+			"group": {
+				"kind": "build",
+				"isDefault": true
+			},
+			"options": {
+				"cwd": "${workspaceFolder}\\bin",
+				"shell": {
+					"executable": "cmd",
+					"args": [
+						"/C",
+						"build"
+					]
+				}
+			},
+			"problemMatcher": {
+				"owner": "javac",
+				"pattern": {
+					"regexp": "(src.*\\.java):(\\d+):\\s*(.*)$",
+					"file": 1,
+					"line": 2,
+					"message": 3
+				}
+			}
+		},
+		{
+			"type": "shell",
+			"label": "WTK: clean",
+			"command": "clean",
+			"group": "build",
+			"options": {
+				"cwd": "${workspaceFolder}\\bin",
+				"shell": {
+					"executable": "cmd",
+					"args": [
+						"/C",
+						"clean"
+					]
+				}
+			}
+		}
+	]
+}

@@ -1,0 +1,15 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+		{
+			"name": "Run in Emulator",
+			"type": "f5anything",
+			"request": "launch",
+			"command": "cd \"${workspaceFolder}\\bin\"; cmd /C run",
+			"terminalName": "WTK: Emulator",
+			"terminalIndex": -1,
+			"showTerminal": true,
+			"preLaunchTask": "WTK: build"
+		}
+    ]
+}
