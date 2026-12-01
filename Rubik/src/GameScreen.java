@@ -20,11 +20,9 @@ public final class GameScreen extends Canvas implements Runnable {
 	Graphics buffer;
 	Image bufferImage;
 	
-	int k;
-	
-	int l;
-	
-	int m;
+	int selectedFace;
+	int selectedStickerX;	
+	int selectedStickerY;
 	
 	Thread thread;
 	
@@ -286,17 +284,19 @@ public final class GameScreen extends Canvas implements Runnable {
 			} 
 			multiplyMatrix(this.A, this.B, this.sliceRotateMatrix);
 		} 
-		this.k = this.E[mod(mod(this.rotateY + 32, 256) >> 6, 4)];
-		this.l = mod(this.rotateY - 32, 256) % 64 / 24;
+		
+		this.selectedFace = this.E[mod(mod(this.rotateY + 32, 256) >> 6, 4)];
+		this.selectedStickerX = mod(this.rotateY - 32, 256) % 64 / 24;
+		
 		paramGraphics.setColor(0xFFFFFF);
 		this.rotateX = mod(this.rotateX, 256);
 		
 		if (this.rotateX < 32 || this.rotateX > 224) {
-			this.m = mod(this.rotateX - 32, 256) % 64 / 24;
+			this.selectedStickerY = mod(this.rotateX - 32, 256) % 64 / 24;
 		} else if (this.rotateX > 192) {
-			this.m = 0;
+			this.selectedStickerY = 0;
 		} else {
-			this.m = 2;
+			this.selectedStickerY = 2;
 		} 
 
 		int faceIndex = 0;
@@ -320,7 +320,7 @@ public final class GameScreen extends Canvas implements Runnable {
 						boolean i9 = false;
 						if (this.sliceRotateAmount != 0) {
 							i9 = true;
-							if ((this.q != 0) || ((stickerY + 1 != this.m) && ((this.m != 0) || (faceIndex != 4)) && ((this.m != 2) || (faceIndex != 5)))) {
+							if ((this.q != 0) || ((stickerY + 1 != this.selectedStickerY) && ((this.selectedStickerY != 0) || (faceIndex != 4)) && ((this.selectedStickerY != 2) || (faceIndex != 5)))) {
 								i9 = false;
 							}
 						}
@@ -385,7 +385,7 @@ public final class GameScreen extends Canvas implements Runnable {
 						}
 						
 						int stickerColour = this.stickerPalette[this.D[faceIndex][i5][(stickerY + 1)]];
-						if ((faceIndex != this.k) || (i5 != this.l) || (stickerY + 1 != this.m))
+						if ((faceIndex != this.selectedFace) || (i5 != this.selectedStickerX) || (stickerY + 1 != this.selectedStickerY))
 						{
 							int shade = (int)(64L + this.rotatedNormal[2]) * 4;
 							
@@ -474,7 +474,7 @@ public final class GameScreen extends Canvas implements Runnable {
 			} 
 			if (gameAction == Canvas.LEFT) {
 				if (this.fireHeld) {
-					rotateSliceY(this.m);
+					rotateSliceY(this.selectedStickerY);
 					this.sliceRotateAmount = -63;
 					this.q = 0;
 					return;
@@ -485,7 +485,7 @@ public final class GameScreen extends Canvas implements Runnable {
 			if (gameAction == Canvas.RIGHT) {
 				if (this.fireHeld) {
 					for (int i = 0; i < 3; i++) {
-						rotateSliceY(this.m); 
+						rotateSliceY(this.selectedStickerY); 
 					}
 					this.sliceRotateAmount = 63;
 					this.q = 0;
