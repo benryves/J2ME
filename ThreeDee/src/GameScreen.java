@@ -246,6 +246,7 @@ public class GameScreen extends Canvas implements Runnable {
 		scr_yCentre = scr_Height/2;
 
 		world_Scale = 256/scr_Height;
+		if (world_Scale == 0) world_Scale = 1;
 
 		// Set up a double buffer
 		bufferImage = Image.createImage(scr_Width, scr_Height);
