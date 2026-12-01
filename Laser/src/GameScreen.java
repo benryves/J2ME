@@ -93,7 +93,7 @@ public final class GameScreen extends Canvas implements Runnable {
 							this.laserDY = -j;
 							this.laserFired = true;
 						} else {
-							b(this.laserX, this.laserY, this.laserDX, this.laserDY);
+							moveBlock(this.laserX, this.laserY, this.laserDX, this.laserDY);
 						}  
 					if (i == 12)
 						if (this.laserDX == -1 || this.laserDY == 1) {
@@ -102,7 +102,7 @@ public final class GameScreen extends Canvas implements Runnable {
 							this.laserDY = j;
 							this.laserFired = true;
 						} else {
-							b(this.laserX, this.laserY, this.laserDX, this.laserDY);
+							moveBlock(this.laserX, this.laserY, this.laserDX, this.laserDY);
 						}  
 					if (i == 13)
 						if (this.laserDX == -1 || this.laserDY == -1) {
@@ -111,7 +111,7 @@ public final class GameScreen extends Canvas implements Runnable {
 							this.laserDY = -j;
 							this.laserFired = true;
 						} else {
-							b(this.laserX, this.laserY, this.laserDX, this.laserDY);
+							moveBlock(this.laserX, this.laserY, this.laserDX, this.laserDY);
 						}  
 					if (i == 14)
 						if (this.laserDX == 1 || this.laserDY == -1) {
@@ -120,7 +120,7 @@ public final class GameScreen extends Canvas implements Runnable {
 							this.laserDY = j;
 							this.laserFired = true;
 						} else {
-							b(this.laserX, this.laserY, this.laserDX, this.laserDY);
+							moveBlock(this.laserX, this.laserY, this.laserDX, this.laserDY);
 						}  
 					if (i == 15 || i == 16 || i == 17 || i == 18) {
 						this.board[this.laserX][this.laserY] = this.board[this.laserX][this.laserY] + 1;
@@ -147,9 +147,9 @@ public final class GameScreen extends Canvas implements Runnable {
 						this.laserFired = true;
 					} 
 					if (i == 21 || i == 29 || i == 30)
-						b(this.laserX, this.laserY, this.laserDX, this.laserDY); 
+						moveBlock(this.laserX, this.laserY, this.laserDX, this.laserDY); 
 					if (i == 26)
-						b(this.laserX, this.laserY, this.laserDX, this.laserDY); 
+						moveBlock(this.laserX, this.laserY, this.laserDX, this.laserDY); 
 					if (i == 22 || i == 23) {
 						this.board[this.laserX][this.laserY] = this.board[this.laserX][this.laserY] + 1;
 						if (this.board[this.laserX][this.laserY] == 24) {
@@ -285,13 +285,13 @@ public final class GameScreen extends Canvas implements Runnable {
 			if (keyAction == Canvas.FIRE && !this.laserFired) {
 				int j;
 				if ((j = this.board[this.cursorX][this.cursorY]) == 1 || j == 15)
-					a(this.cursorX, this.cursorY, 0, -1); 
+					fireLaser(this.cursorX, this.cursorY, 0, -1); 
 				if (j == 2 || j == 16)
-					a(this.cursorX, this.cursorY, 1, 0); 
+					fireLaser(this.cursorX, this.cursorY, 1, 0); 
 				if (j == 3 || j == 17)
-					a(this.cursorX, this.cursorY, 0, 1); 
+					fireLaser(this.cursorX, this.cursorY, 0, 1); 
 				if (j == 4 || j == 18)
-					a(this.cursorX, this.cursorY, -1, 0); 
+					fireLaser(this.cursorX, this.cursorY, -1, 0); 
 				if (j == 8) {
 					int k = this.cursorX - 1;
 					do {
@@ -336,7 +336,7 @@ public final class GameScreen extends Canvas implements Runnable {
 		} 
 	}
 	
-	final void a(int x, int y, int dx, int dy) {
+	final void fireLaser(int x, int y, int dx, int dy) {
 		this.laserX = x;
 		this.laserY = y;
 		this.laserDX = dx;
@@ -344,7 +344,7 @@ public final class GameScreen extends Canvas implements Runnable {
 		this.laserFired = true;
 	}
 	
-	final void b(int x, int y, int dx, int dy) {
+	final void moveBlock(int x, int y, int dx, int dy) {
 		if (x + dx >= 0 && x + dx < 12 && y + dy >= 0 && y + dy < 8 && (
 			this.board[x + dx][y + dy] == 0 ||
 			(this.board[x][y] == 11 && this.board[x + dx][y + dy] == 13) ||
