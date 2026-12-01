@@ -83,12 +83,10 @@ public final class GameScreen extends Canvas implements Runnable {
 			this.laserX += this.laserDX;
 			this.laserY += this.laserDY;
 			if (this.laserX >= 0 && this.laserX < 12 && this.laserY >= 0 && this.laserY < 8) {
-				boolean bool = false;
-				bool = false;
 				if (this.board[this.laserX][this.laserY] != 0) {
 					this.laserFired = false;
-					int i;
-					if ((i = this.board[this.laserX][this.laserY]) == 11)
+					int i = this.board[this.laserX][this.laserY];
+					if (i == 11)
 						if (this.laserDX == 1 || this.laserDY == 1) {
 							int j = this.laserDX;
 							this.laserDX = -this.laserDY;
@@ -148,7 +146,7 @@ public final class GameScreen extends Canvas implements Runnable {
 						this.board[this.laserX][this.laserY] = 24;
 						this.laserFired = true;
 					} 
-					if (i == 21)
+					if (i == 21 || i == 29 || i == 30)
 						b(this.laserX, this.laserY, this.laserDX, this.laserDY); 
 					if (i == 26)
 						b(this.laserX, this.laserY, this.laserDX, this.laserDY); 
@@ -347,9 +345,16 @@ public final class GameScreen extends Canvas implements Runnable {
 	}
 	
 	final void b(int x, int y, int dx, int dy) {
-		if (x + dx >= 0 && x + dx < 12 && y + dy >= 0 && y + dy < 8 && (this.board[x + dx][y + dy] == 0 || (this.board[x][y] == 11 && this.board[x + dx][y + dy] == 13) || (this.board[x][y] == 13 && this.board[x + dx][y + dy] == 14) || (this.board[x][y] == 12 && this.board[x + dx][y + dy] == 14) || (this.board[x][y] == 14 && this.board[x + dx][y + dy] == 12) || (this.board[x][y] == 26 && this.board[x + dx][y + dy] != 26))) {
-			int i;
-			if ((i = this.board[x + dx][y + dy]) != 0) {
+		if (x + dx >= 0 && x + dx < 12 && y + dy >= 0 && y + dy < 8 && (
+			this.board[x + dx][y + dy] == 0 ||
+			(this.board[x][y] == 11 && this.board[x + dx][y + dy] == 13) ||
+			(this.board[x][y] == 13 && this.board[x + dx][y + dy] == 11) ||
+			(this.board[x][y] == 12 && this.board[x + dx][y + dy] == 14) ||
+			(this.board[x][y] == 14 && this.board[x + dx][y + dy] == 12) ||
+			(this.board[x][y] == 26 && this.board[x + dx][y + dy] != 26)
+		)) {
+			int i = this.board[x + dx][y + dy];
+			if (i != 0) {
 				if (this.board[x][y] == 26) {
 					this.board[x + dx][y + dy] = 0;
 				} else {
