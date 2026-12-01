@@ -29,7 +29,7 @@ public final class GameScreen extends Canvas implements Runnable {
 	int cameraDistance = 90;
 	
 	int sliceRotateAmount = 0;
-	int q = 0;
+	int sliceRotateAxis = 0;
 	
 	boolean fillTriangles = true;
 	
@@ -54,15 +54,14 @@ public final class GameScreen extends Canvas implements Runnable {
 	long[][] cubeRotateMatrix = new long[3][3];
 	long[][] sliceRotateMatrix = new long[3][3];
 	
-	long[][] A = new long[3][3];
-	
-	long[][] B = new long[3][3];
+	long[][] rotateYMatrix = new long[3][3];
+	long[][] rotateXMatrix = new long[3][3];
 	
 	long lastTickTime = System.currentTimeMillis();
 	
-	int[][][] D = new int[6][3][3];
+	int[][][] cubeStickers = new int[6][3][3];
 	
-	int[] E = new int[] { 0, 2, 1, 3 };
+	int[] faceFromAngleRY = new int[] { 0, 2, 1, 3 };
 	
 	int[] stickerPalette = new int[] { 0xFFFFFF, 0x000099, 0x009900, 0xFFFF66, 0xFF6633, 0xCC0000 };
 	
@@ -72,11 +71,10 @@ public final class GameScreen extends Canvas implements Runnable {
 	int[][] triangleList = new int[this.maxTriangleCount][7];	
 	int triangleListIndex = 0;
 	
-	long[][] K = new long[4][3];
+	long[][] quadVertices = new long[4][3];
+	long[][] quadVerticesTransformed = new long[4][3];
 	
-	long[][] stickerVertices = new long[4][3];
-	
-	long[][] M = new long[3][3];
+	long[][] triangleVertices = new long[3][3];
 	
 	public GameScreen() {
 		if (this.scrWidth < this.scrHeight) {
@@ -101,8 +99,8 @@ public final class GameScreen extends Canvas implements Runnable {
 					int i = Math.abs(random.nextInt()) % 3;
 					int j = Math.abs(random.nextInt()) % 3;
 					int k = Math.abs(random.nextInt()) % 6;
-					if (this.D[k][i][j] == 0) {
-						this.D[k][i][j] = b2;
+					if (this.cubeStickers[k][i][j] == 0) {
+						this.cubeStickers[k][i][j] = b2;
 						bool = true;
 					} 
 				} 
@@ -111,7 +109,7 @@ public final class GameScreen extends Canvas implements Runnable {
 		for (b2 = 0; b2 < 6; b2++) {
 			for (int b = 0; b < 3; b++) {
 				for (int b3 = 0; b3 < 3; b3++)
-					this.D[b2][b][b3] = this.D[b2][b][b3] - 1; 
+					this.cubeStickers[b2][b][b3] = this.cubeStickers[b2][b][b3] - 1; 
 			} 
 		} 
 		this.thread = new Thread(this);
@@ -129,14 +127,14 @@ public final class GameScreen extends Canvas implements Runnable {
 	}
 	
 	final void rotateSliceY(int paramInt) {
-		int[] arrayOfInt = { this.D[0][0][paramInt], this.D[0][1][paramInt], this.D[0][2][paramInt] };
+		int[] arrayOfInt = { this.cubeStickers[0][0][paramInt], this.cubeStickers[0][1][paramInt], this.cubeStickers[0][2][paramInt] };
 		int b;
 		for (b = 0; b < 3; b++) {
 			for (int b1 = 0; b1 < 3; b1++)
-				this.D[this.E[b]][b1][paramInt] = this.D[this.E[b + 1]][b1][paramInt]; 
+				this.cubeStickers[this.faceFromAngleRY[b]][b1][paramInt] = this.cubeStickers[this.faceFromAngleRY[b + 1]][b1][paramInt]; 
 		} 
 		for (b = 0; b < 3; b++)
-			this.D[3][b][paramInt] = arrayOfInt[b]; 
+			this.cubeStickers[3][b][paramInt] = arrayOfInt[b]; 
 		if (paramInt != 1) {
 			b = 4;
 			if (paramInt == 2)
@@ -146,11 +144,11 @@ public final class GameScreen extends Canvas implements Runnable {
 				for (int b2 = 0; b2 < 3; b2++) {
 					for (int b3 = 0; b3 < 3; b3++) {
 						if (b1 == 0) {
-							arrayOfInt1[b2][b3] = this.D[b][b2][b3];
+							arrayOfInt1[b2][b3] = this.cubeStickers[b][b2][b3];
 						} else if (paramInt == 2) {
-							this.D[b][2 - b3][b2] = arrayOfInt1[b2][b3];
+							this.cubeStickers[b][2 - b3][b2] = arrayOfInt1[b2][b3];
 						} else {
-							this.D[b][b3][2 - b2] = arrayOfInt1[b2][b3];
+							this.cubeStickers[b][b3][2 - b2] = arrayOfInt1[b2][b3];
 						} 
 					} 
 				} 
@@ -189,22 +187,22 @@ public final class GameScreen extends Canvas implements Runnable {
 		int b;
 		for (b = 0; b < 3; b++) {
 			for (int b1 = 0; b1 < 3; b1++) {
-				this.M[b][b1] = vertices[b][b1]; 
+				this.triangleVertices[b][b1] = vertices[b][b1]; 
 			}
 		} 
-		projectAndQueueTriangle(this.M, colour);
+		projectAndQueueTriangle(this.triangleVertices, colour);
 		
 		for (b = 0; b < 3; b++) {
 			for (int b1 = 0; b1 < 3; b1++) {
-				this.M[b][b1] = vertices[(b + 1) % 4][b1]; 
+				this.triangleVertices[b][b1] = vertices[(b + 1) % 4][b1]; 
 			}
 		} 
 		for (b = 0; b < 3; b++) {
-			long l = this.M[1][b];
-			this.M[1][b] = this.M[2][b];
-			this.M[2][b] = l;
+			long l = this.triangleVertices[1][b];
+			this.triangleVertices[1][b] = this.triangleVertices[2][b];
+			this.triangleVertices[2][b] = l;
 		} 
-		projectAndQueueTriangle(this.M, colour);
+		projectAndQueueTriangle(this.triangleVertices, colour);
 	}
 	
 	protected final void queueTriangle(int paramInt1, int paramInt2, int paramInt3, int paramInt4, int paramInt5, int paramInt6, int paramInt7, int paramInt8) {
@@ -273,19 +271,19 @@ public final class GameScreen extends Canvas implements Runnable {
 		(paramGraphics = this.buffer).setColor(0);
 		paramGraphics.fillRect(0, 0, this.scrWidth, this.scrHeight);
 		this.triangleListIndex = 0;
-		buildMatrixRY(this.rotateY, this.A);
-		buildMatrixRX(this.rotateX, this.B);
-		multiplyMatrix(this.A, this.B, this.cubeRotateMatrix);
+		buildMatrixRY(this.rotateY, this.rotateYMatrix);
+		buildMatrixRX(this.rotateX, this.rotateXMatrix);
+		multiplyMatrix(this.rotateYMatrix, this.rotateXMatrix, this.cubeRotateMatrix);
 		if (this.sliceRotateAmount != 0) {
-			if (this.q == 0) {
-				buildMatrixRY(this.rotateY + this.sliceRotateAmount, this.A);
+			if (this.sliceRotateAxis == 0) {
+				buildMatrixRY(this.rotateY + this.sliceRotateAmount, this.rotateYMatrix);
 			} else {
-				buildMatrixRX(this.rotateX + this.sliceRotateAmount, this.B);
+				buildMatrixRX(this.rotateX + this.sliceRotateAmount, this.rotateXMatrix);
 			} 
-			multiplyMatrix(this.A, this.B, this.sliceRotateMatrix);
+			multiplyMatrix(this.rotateYMatrix, this.rotateXMatrix, this.sliceRotateMatrix);
 		} 
 		
-		this.selectedFace = this.E[mod(mod(this.rotateY + 32, 256) >> 6, 4)];
+		this.selectedFace = this.faceFromAngleRY[mod(mod(this.rotateY + 32, 256) >> 6, 4)];
 		this.selectedStickerX = mod(this.rotateY - 32, 256) % 64 / 24;
 		
 		paramGraphics.setColor(0xFFFFFF);
@@ -302,7 +300,7 @@ public final class GameScreen extends Canvas implements Runnable {
 		int faceIndex = 0;
 		int stickerZ;
 		while (faceIndex < 6) {
-			for (int faceSide = -1; faceSide < 2; faceSide += 2)
+			for (int faceSide = -1; faceSide <= +1; faceSide += 2)
 			{
 				stickerZ = faceSide * 100;
 				for (int stickerX = -1; stickerX <= +1; stickerX++) {
@@ -320,7 +318,7 @@ public final class GameScreen extends Canvas implements Runnable {
 						boolean i9 = false;
 						if (this.sliceRotateAmount != 0) {
 							i9 = true;
-							if ((this.q != 0) || ((stickerY + 1 != this.selectedStickerY) && ((this.selectedStickerY != 0) || (faceIndex != 4)) && ((this.selectedStickerY != 2) || (faceIndex != 5)))) {
+							if ((this.sliceRotateAxis != 0) || ((stickerY + 1 != this.selectedStickerY) && ((this.selectedStickerY != 0) || (faceIndex != 4)) && ((this.selectedStickerY != 2) || (faceIndex != 5)))) {
 								i9 = false;
 							}
 						}
@@ -334,57 +332,57 @@ public final class GameScreen extends Canvas implements Runnable {
 						int stickerTop = stickerY * 64 - 26;
 						int stickerBottom = stickerY * 64 + 26;
 						
-						this.K[0][0] = stickerLeft;
-						this.K[0][1] = stickerTop;
-						this.K[0][2] = stickerZ;
+						this.quadVertices[0][0] = stickerLeft;
+						this.quadVertices[0][1] = stickerTop;
+						this.quadVertices[0][2] = stickerZ;
 						
-						this.K[1][0] = stickerLeft;
-						this.K[1][1] = stickerBottom;
-						this.K[1][2] = stickerZ;
+						this.quadVertices[1][0] = stickerLeft;
+						this.quadVertices[1][1] = stickerBottom;
+						this.quadVertices[1][2] = stickerZ;
 						
-						this.K[2][0] = stickerRight;
-						this.K[2][1] = stickerTop;
-						this.K[2][2] = stickerZ;
+						this.quadVertices[2][0] = stickerRight;
+						this.quadVertices[2][1] = stickerTop;
+						this.quadVertices[2][2] = stickerZ;
 						
-						this.K[3][0] = stickerRight;
-						this.K[3][1] = stickerBottom;
-						this.K[3][2] = stickerZ;
+						this.quadVertices[3][0] = stickerRight;
+						this.quadVertices[3][1] = stickerBottom;
+						this.quadVertices[3][2] = stickerZ;
 						int i12 = 4;
 						if ((faceIndex == 2) || (faceIndex == 3)) {
 							i12 = 0;
 						}
 						long l1;
 						while (i12 < 4) {
-							l1 = this.K[i12][0];
-							this.K[i12][0] = this.K[i12][2];
-							this.K[i12][2] = l1;
+							l1 = this.quadVertices[i12][0];
+							this.quadVertices[i12][0] = this.quadVertices[i12][2];
+							this.quadVertices[i12][2] = l1;
 							i12++;
 						}
 						if ((faceIndex == 4) || (faceIndex == 5)) {
 							for (i12 = 0; i12 < 4; i12++) {
-								l1 = this.K[i12][1];
-								this.K[i12][1] = this.K[i12][2];
-								this.K[i12][2] = l1;
+								l1 = this.quadVertices[i12][1];
+								this.quadVertices[i12][1] = this.quadVertices[i12][2];
+								this.quadVertices[i12][2] = l1;
 							}
 						}
 						if ((faceIndex == 0) || (faceIndex == 3) || (faceIndex == 5)) {
 							for (i12 = 0; i12 < 3; i12++)
 							{
-								l1 = this.K[1][i12];
-								this.K[1][i12] = this.K[2][i12];
-								this.K[2][i12] = l1;
+								l1 = this.quadVertices[1][i12];
+								this.quadVertices[1][i12] = this.quadVertices[2][i12];
+								this.quadVertices[2][i12] = l1;
 							}
 						}
 						for (int i = 0; i < 4; i++) {
 							if (i9) {
-								transformVertex(this.K[i], this.stickerVertices[i], this.sliceRotateMatrix);
+								transformVertex(this.quadVertices[i], this.quadVerticesTransformed[i], this.sliceRotateMatrix);
 							} else {
-								transformVertex(this.K[i], this.stickerVertices[i], this.cubeRotateMatrix);
+								transformVertex(this.quadVertices[i], this.quadVerticesTransformed[i], this.cubeRotateMatrix);
 							}
-							this.stickerVertices[i][2] += this.cameraDistance;
+							this.quadVerticesTransformed[i][2] += this.cameraDistance;
 						}
 						
-						int stickerColour = this.stickerPalette[this.D[faceIndex][i5][(stickerY + 1)]];
+						int stickerColour = this.stickerPalette[this.cubeStickers[faceIndex][i5][(stickerY + 1)]];
 						if ((faceIndex != this.selectedFace) || (i5 != this.selectedStickerX) || (stickerY + 1 != this.selectedStickerY))
 						{
 							int shade = (int)(64L + this.rotatedNormal[2]) * 4;
@@ -404,7 +402,7 @@ public final class GameScreen extends Canvas implements Runnable {
 							
 							stickerColour = (r << 16) + (g << 8) + b;
 						}
-						queueSticker(this.stickerVertices, stickerColour);
+						queueSticker(this.quadVerticesTransformed, stickerColour);
 					}
 				}
 				faceIndex++;
@@ -476,7 +474,7 @@ public final class GameScreen extends Canvas implements Runnable {
 				if (this.fireHeld) {
 					rotateSliceY(this.selectedStickerY);
 					this.sliceRotateAmount = -63;
-					this.q = 0;
+					this.sliceRotateAxis = 0;
 					return;
 				} 
 				this.rotateDY = 1;
@@ -488,7 +486,7 @@ public final class GameScreen extends Canvas implements Runnable {
 						rotateSliceY(this.selectedStickerY); 
 					}
 					this.sliceRotateAmount = 63;
-					this.q = 0;
+					this.sliceRotateAxis = 0;
 					return;
 				} 
 				this.rotateDY = -1;
