@@ -17,7 +17,8 @@ public final class GameScreen extends Canvas implements Runnable {
 	int scrXCentre;
 	int scrYCentre;
 	
-	int tileSize;
+	int tileWidth;
+	int tileHeight;
 	
 	int boardOriginX;
 	int boardOriginY;
@@ -66,17 +67,25 @@ public final class GameScreen extends Canvas implements Runnable {
 		this.scrXCentre = this.scrWidth / 2;
 		this.scrYCentre = this.scrHeight / 2;
 		
-		int[] tileSizes = new int[] { 20, 10 };
+		int[] tileSizes = new int[] { 20, 10, 8 };
 		for (int i = 0; i < tileSizes.length; ++i) {
-			this.tileSize = tileSizes[i];
-			if (this.tileSize * BOARD_WIDTH <= this.scrWidth && this.tileSize * BOARD_HEIGHT <= this.scrHeight) break;
+			this.tileWidth = tileSizes[i];
+			this.tileHeight = tileSizes[i];
+			if (this.tileWidth * BOARD_WIDTH <= this.scrWidth && this.tileHeight * BOARD_HEIGHT <= this.scrHeight) break;
 		}
 		
-		this.boardOriginX = this.scrXCentre - (BOARD_WIDTH * this.tileSize) / 2;
-		this.boardOriginY = this.scrYCentre - (BOARD_HEIGHT * this.tileSize) / 2;
+		String tileFilename = "" + this.tileWidth;
+		
+		if (this.tileWidth == 8 && this.tileHeight * BOARD_HEIGHT > this.scrHeight) {
+			--this.tileHeight;
+			tileFilename += "x" + this.tileHeight;
+		}
+		
+		this.boardOriginX = this.scrXCentre - (BOARD_WIDTH * this.tileWidth) / 2;
+		this.boardOriginY = this.scrYCentre - (BOARD_HEIGHT * this.tileHeight) / 2;
 		
 		try {
-			this.imgTiles = Image.createImage("/tiles" + this.tileSize + ".png");
+			this.imgTiles = Image.createImage("/tiles" + tileFilename + ".png");
 			this.imgWellDone = Image.createImage("/welldone.png");
 			this.imgSelectLevel = Image.createImage("/selectlevel.png");
 		} catch (IOException iOException) {}
@@ -197,25 +206,30 @@ public final class GameScreen extends Canvas implements Runnable {
 		} 
 	}
 	
-	protected final void paint(Graphics paramGraphics) {
-		Graphics graphics = paramGraphics;
-		(paramGraphics = this.buffer).setColor(0);
-		paramGraphics.fillRect(0, 0, this.scrWidth, this.scrHeight);
+	protected final void paint(Graphics g) {
+		
+		Graphics originalBuffer = g;
+		g = this.buffer;
+		
+		g.setColor(0);
+		g.setClip(0, 0, this.scrWidth, this.scrHeight);
+		g.fillRect(0, 0, this.scrWidth, this.scrHeight);
+		
 		if (!this.selectingLevel) {
 			int clipY = this.boardOriginY;
 			for (int y = 0; y < BOARD_HEIGHT; y++) {
 				int clipX = this.boardOriginX;
 				for (int x = 0; x < BOARD_WIDTH; x++) {
 					if (this.board[x][y] != 0) {
-						paramGraphics.setClip(clipX, clipY, this.tileSize, this.tileSize);
-						paramGraphics.drawImage(imgTiles, clipX - (this.board[x][y] - 1) * this.tileSize, clipY, Graphics.TOP | Graphics.LEFT);
+						g.setClip(clipX, clipY, this.tileWidth, this.tileHeight);
+						g.drawImage(imgTiles, clipX - (this.board[x][y] - 1) * this.tileWidth, clipY, Graphics.TOP | Graphics.LEFT);
 					} 
-					clipX += this.tileSize;
+					clipX += this.tileWidth;
 				} 
-				clipY += this.tileSize;
+				clipY += this.tileHeight;
 			} 
-			paramGraphics.setClip(this.boardOriginX + this.tileSize * this.cursorX, this.boardOriginY + this.tileSize * this.cursorY, this.tileSize, this.tileSize);
-			paramGraphics.drawImage(imgTiles, this.boardOriginX + (this.tileSize * this.cursorX) - this.tileSize * (38 + this.cursorFrame), this.boardOriginY + this.tileSize * this.cursorY, Graphics.TOP | Graphics.LEFT);
+			g.setClip(this.boardOriginX + this.tileWidth * this.cursorX, this.boardOriginY + this.tileHeight * this.cursorY, this.tileWidth, this.tileHeight);
+			g.drawImage(imgTiles, this.boardOriginX + (this.tileWidth * this.cursorX) - this.tileWidth * (38 + this.cursorFrame), this.boardOriginY + this.tileHeight * this.cursorY, Graphics.TOP | Graphics.LEFT);
 			if (this.laserFired) {
 				int j = this.board[this.laserX][this.laserY];
 				int k = 0;
@@ -224,23 +238,23 @@ public final class GameScreen extends Canvas implements Runnable {
 				} else if (j > 10 && j < 15) {
 					k = j - 9;
 				} 
-				paramGraphics.setClip(this.boardOriginX + this.tileSize * this.laserX, this.boardOriginY + this.tileSize * this.laserY, this.tileSize, this.tileSize);
-				paramGraphics.drawImage(imgTiles, this.boardOriginX + (this.tileSize * this.laserX) - this.tileSize * (32 + k), this.boardOriginY + this.tileSize * this.laserY, Graphics.TOP | Graphics.LEFT);
+				g.setClip(this.boardOriginX + this.tileWidth * this.laserX, this.boardOriginY + this.tileHeight * this.laserY, this.tileWidth, this.tileHeight);
+				g.drawImage(imgTiles, this.boardOriginX + (this.tileWidth * this.laserX) - this.tileWidth * (32 + k), this.boardOriginY + this.tileHeight * this.laserY, Graphics.TOP | Graphics.LEFT);
 			} 
-			paramGraphics.setClip(0, 0, this.scrHeight, this.scrHeight);
+			g.setClip(0, 0, this.scrWidth, this.scrHeight);
 			if (this.gameOver) {
-				paramGraphics.setColor(0);
+				g.setColor(0);
 				for (int b = 0; b < this.scrHeight; b += 2) {
-					paramGraphics.drawLine(0, b, this.gameOverFade, b);
-					paramGraphics.drawLine(this.scrWidth, b + 1, this.scrWidth - this.gameOverFade, b + 1);
+					g.drawLine(0, b, this.gameOverFade, b);
+					g.drawLine(this.scrWidth, b + 1, this.scrWidth - this.gameOverFade, b + 1);
 				} 
 				if (this.gameOverFade >= this.scrWidth)
-					paramGraphics.drawImage(imgWellDone, this.scrXCentre, this.scrYCentre, 3); 
+					g.drawImage(imgWellDone, this.scrXCentre, this.scrYCentre, 3); 
 			} 
 		} else {
 			for (int b = -3; b <= 3; b++) {
 				int i = 255 - Math.abs(b * 70);
-				paramGraphics.setColor(i | i << 8 | i << 16);
+				g.setColor(i | i << 8 | i << 16);
 				int j;
 				if ((j = b + this.levelIndex + 1) < 1)
 					j += 16; 
@@ -249,11 +263,12 @@ public final class GameScreen extends Canvas implements Runnable {
 				String str = "" + j;
 				if (j < 10)
 					str = "0" + str; 
-				paramGraphics.drawImage(imgSelectLevel, this.scrXCentre, this.scrYCentre - 12, 3);
-				paramGraphics.drawString(str, this.scrXCentre + b * 20, this.scrYCentre + 6, 17);
+				g.drawImage(imgSelectLevel, this.scrXCentre, this.scrYCentre - 12, 3);
+				g.drawString(str, this.scrXCentre + b * 20, this.scrYCentre + 6, 17);
 			} 
 		} 
-		graphics.drawImage(this.bufferImage, 0, 0, 20);
+		
+		originalBuffer.drawImage(this.bufferImage, 0, 0, Graphics.TOP | Graphics.LEFT);
 	}
 	
 	protected final void keyPressed(int paramInt) {
