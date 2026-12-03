@@ -236,6 +236,8 @@ public class GameScreen extends Canvas implements Runnable {
 	int rotation_Anim = 0;
 
 	Thread t;
+	final static int TICK_INTERVAL = 30;
+	long lastTickTime = System.currentTimeMillis();
 
 	public GameScreen() {
 		z_Buffer = new int[600][8];
@@ -270,17 +272,20 @@ public class GameScreen extends Canvas implements Runnable {
 	public void run() {
    		while (true) {
 
-			tick();
-      			repaint();
-
+			long thisTickTime = System.currentTimeMillis();
+			
+			while ((thisTickTime - lastTickTime) >= TICK_INTERVAL) {
+				tick();
+				lastTickTime += TICK_INTERVAL;
+			}
+			
+      		repaint();
+			
 			try {
 				Thread.sleep(1);
 			} catch (InterruptedException e) {
-         		}
-
+	 		}
 			
-
-
 		}
 
 	}
@@ -381,9 +386,9 @@ public class GameScreen extends Canvas implements Runnable {
 		} else if (keyAction==Canvas.RIGHT) {
 			dxRot=-1;
 		} else if (keyAction==Canvas.UP) {
-			speed=20;
+			speed=10;
 		} else if (keyAction==Canvas.DOWN) {
-			speed=-20;
+			speed=-10;
 		} else if (keyAction==Canvas.FIRE) {
 			if (!filled) {
 				filled = true;
