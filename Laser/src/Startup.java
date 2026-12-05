@@ -9,96 +9,98 @@ import javax.microedition.midlet.MIDlet;
 import javax.microedition.midlet.MIDletStateChangeException;
 
 public class Startup extends MIDlet implements CommandListener {
-	int a;
 	
-	Command b = new Command("Quit", 7, 0);
+	int levelIndex;
 	
-	Command c = new Command("Resume", 1, 0);
+	Command exitCommand = new Command("Quit", Command.EXIT, 0);
 	
-	Command d = new Command("New", 1, 1);
+	Command resumeGame = new Command("Resume", Command.SCREEN, 0);
 	
-	Command e = new Command("Quit", 2, 0);
+	Command newGame = new Command("New", Command.SCREEN, 1);
 	
-	Command f = new Command("Reset", 1, 0);
+	Command returnMain = new Command("Quit", Command.BACK, 0);
 	
-	Command g = new Command("Select Level", 1, 0);
+	Command resetLevel = new Command("Reset", Command.SCREEN, 0);
 	
-	private TitleScreen h;
+	Command selectLevel = new Command("Select Level", Command.SCREEN, 0);
 	
-	private GameScreen i;
+	private TitleScreen title;
+	
+	private GameScreen game;
 	
 	protected final void startApp() throws MIDletStateChangeException {
-		this.h = new TitleScreen();
-		this.h.addCommand(this.b);
-		this.h.addCommand(this.d);
-		this.h.setCommandListener(this);
-		this.i = new GameScreen();
-		this.i.addCommand(this.e);
-		this.i.addCommand(this.f);
-		this.i.addCommand(this.g);
-		this.i.setCommandListener(this);
+		this.title = new TitleScreen();
+		this.title.addCommand(this.exitCommand);
+		this.title.addCommand(this.newGame);
+		this.title.setCommandListener(this);
+		this.game = new GameScreen();
+		this.game.addCommand(this.returnMain);
+		this.game.addCommand(this.resetLevel);
+		this.game.addCommand(this.selectLevel);
+		this.game.setCommandListener(this);
 		Display display;
-		(display = Display.getDisplay(this)).setCurrent((Displayable)this.h);
+		(display = Display.getDisplay(this)).setCurrent((Displayable)this.title);
 	}
 	
-	public final void a(int levelIndex) {
+	public final void loadLevel(int levelIndex) {
 		try {
 			InputStream inputStream = getClass().getResourceAsStream("/levels");
-			int b1;
-			for (b1 = 0; b1 < levelIndex * 96; b1++)
+			for (int i = 0; i < levelIndex * GameScreen.BOARD_WIDTH * GameScreen.BOARD_HEIGHT; i++) {
 				inputStream.read(); 
-			for (b1 = 0; b1 < 8; b1++) {
-				for (int b2 = 0; b2 < 12; b2++)
-					this.i.board[b2][b1] = inputStream.read(); 
+			}
+			for (int row = 0; row < GameScreen.BOARD_HEIGHT; row++) {
+				for (int column = 0; column < GameScreen.BOARD_WIDTH; column++) {
+					this.game.board[column][row] = inputStream.read();
+				}
 			} 
 			inputStream.close();
 			return;
-		} catch (IOException iOException) {
+		} catch (IOException ex) {
 			return;
 		} 
 	}
 	
-	public final void commandAction(Command paramCommand, Displayable paramDisplayable) {
+	public final void commandAction(Command c, Displayable d) {
 		Display display = Display.getDisplay(this);
-		if (paramCommand == this.c) {
-			display.setCurrent((Displayable)this.i);
+		if (c == this.resumeGame) {
+			display.setCurrent((Displayable)this.game);
 			return;
 		} 
-		if (paramCommand == this.b)
+		if (c == this.exitCommand)
 			try {
 				destroyApp(false);
 				notifyDestroyed();
 				return;
-			} catch (MIDletStateChangeException mIDletStateChangeException) {
+			} catch (MIDletStateChangeException ex) {
 				return;
 			}  
-		if (paramCommand == this.e) {
-			if (paramDisplayable == this.i)
-				this.h.addCommand(this.c); 
-			display.setCurrent((Displayable)this.h);
+		if (c == this.returnMain) {
+			if (d == this.game)
+				this.title.addCommand(this.resumeGame); 
+			display.setCurrent((Displayable)this.title);
 			return;
 		} 
-		if (paramCommand == this.f) {
-			a(this.a);
-			this.i.selectingLevel = false;
-			this.i.gameOver = false;
-			this.i.repaint();
+		if (c == this.resetLevel) {
+			loadLevel(this.levelIndex);
+			this.game.selectingLevel = false;
+			this.game.gameOver = false;
+			this.game.repaint();
 			return;
 		} 
-		if (paramCommand == this.d || paramCommand == this.g) {
-			this.i.levelIndex = this.a;
-			this.i.selectingLevel = true;
-			display.setCurrent((Displayable)this.i);
+		if (c == this.newGame || c == this.selectLevel) {
+			this.game.levelIndex = this.levelIndex;
+			this.game.selectingLevel = true;
+			display.setCurrent((Displayable)this.game);
 			return;
 		} 
-		if (paramCommand == List.SELECT_COMMAND) {
-			this.a = this.i.levelIndex;
-			a(this.a);
-			this.i.selectingLevel = false;
+		if (c == List.SELECT_COMMAND) {
+			this.levelIndex = this.game.levelIndex;
+			loadLevel(this.levelIndex);
+			this.game.selectingLevel = false;
 		} 
 	}
 	
-	protected final void destroyApp(boolean paramBoolean) throws MIDletStateChangeException {}
+	protected final void destroyApp(boolean unconditional) throws MIDletStateChangeException {}
 	
 	protected final void pauseApp() {}
 }

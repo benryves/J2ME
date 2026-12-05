@@ -8,8 +8,8 @@ import javax.microedition.lcdui.List;
 
 public final class GameScreen extends Canvas implements Runnable {
 	
-	public final int BOARD_WIDTH = 12;
-	public final int BOARD_HEIGHT = 8;
+	public static final int BOARD_WIDTH = 12;
+	public static final int BOARD_HEIGHT = 8;
 	
 	int scrWidth;
 	int scrHeight;
