@@ -1,12 +1,7 @@
 import java.io.IOException;
 import java.io.InputStream;
-import javax.microedition.lcdui.Command;
-import javax.microedition.lcdui.CommandListener;
-import javax.microedition.lcdui.Display;
-import javax.microedition.lcdui.Displayable;
-import javax.microedition.lcdui.List;
-import javax.microedition.midlet.MIDlet;
-import javax.microedition.midlet.MIDletStateChangeException;
+import javax.microedition.lcdui.*;
+import javax.microedition.midlet.*;
 
 public class Startup extends MIDlet implements CommandListener {
 	
@@ -16,7 +11,7 @@ public class Startup extends MIDlet implements CommandListener {
 	
 	Command resumeGame = new Command("Resume", Command.SCREEN, 0);
 	
-	Command newGame = new Command("New", Command.SCREEN, 1);
+	Command newGame = new Command("New", Command.OK, 1);
 	
 	Command returnMain = new Command("Quit", Command.BACK, 0);
 	
@@ -24,22 +19,39 @@ public class Startup extends MIDlet implements CommandListener {
 	
 	Command selectLevel = new Command("Select Level", Command.SCREEN, 0);
 	
+	Form selectLevelForm = new Form("Level");
+	ChoiceGroup selectLevelChoices = new ChoiceGroup("Level Number", ChoiceGroup.EXCLUSIVE);
+	Command selectLevelAccept = new Command("Return to Game", Command.OK, 0);
+	
 	private TitleScreen title;
 	
 	private GameScreen game;
 	
 	protected final void startApp() throws MIDletStateChangeException {
+		// Initialise title screen
 		this.title = new TitleScreen();
 		this.title.addCommand(this.exitCommand);
 		this.title.addCommand(this.newGame);
 		this.title.setCommandListener(this);
+		
+		// Level select form
+		for (int i = 0; i < 16; ++i) {
+			this.selectLevelChoices.append("Level " + (i + 1), null);
+		}
+		this.selectLevelForm.append(selectLevelChoices);
+		this.selectLevelForm.addCommand(selectLevelAccept);
+		this.selectLevelForm.setCommandListener(this);
+		
+		// Initalise the game
 		this.game = new GameScreen();
 		this.game.addCommand(this.returnMain);
 		this.game.addCommand(this.resetLevel);
 		this.game.addCommand(this.selectLevel);
 		this.game.setCommandListener(this);
-		Display display;
-		(display = Display.getDisplay(this)).setCurrent((Displayable)this.title);
+		loadLevel(0);
+		
+		// Show the title screen
+		Display.getDisplay(this).setCurrent(this.title);
 	}
 	
 	public final void loadLevel(int levelIndex) {
@@ -54,6 +66,8 @@ public class Startup extends MIDlet implements CommandListener {
 				}
 			} 
 			inputStream.close();
+			this.game.gameOver = false;
+			this.levelIndex = levelIndex;
 			return;
 		} catch (IOException ex) {
 			return;
@@ -63,40 +77,36 @@ public class Startup extends MIDlet implements CommandListener {
 	public final void commandAction(Command c, Displayable d) {
 		Display display = Display.getDisplay(this);
 		if (c == this.resumeGame) {
-			display.setCurrent((Displayable)this.game);
-			return;
-		} 
-		if (c == this.exitCommand)
+			display.setCurrent(this.game);
+		} else if (c == this.exitCommand) {
 			try {
 				destroyApp(false);
 				notifyDestroyed();
-				return;
-			} catch (MIDletStateChangeException ex) {
-				return;
-			}  
-		if (c == this.returnMain) {
-			if (d == this.game)
+			} catch (MIDletStateChangeException ex) { }  
+		} else if (c == this.returnMain) {
+			if (d == this.game) {
 				this.title.addCommand(this.resumeGame); 
-			display.setCurrent((Displayable)this.title);
-			return;
-		} 
-		if (c == this.resetLevel) {
+				this.title.removeCommand(this.newGame);
+			}
+			display.setCurrent(this.title);
+		} else if (c == this.resetLevel) {
 			loadLevel(this.levelIndex);
-			this.game.selectingLevel = false;
-			this.game.gameOver = false;
 			this.game.repaint();
-			return;
-		} 
-		if (c == this.newGame || c == this.selectLevel) {
-			this.game.levelIndex = this.levelIndex;
-			this.game.selectingLevel = true;
-			display.setCurrent((Displayable)this.game);
-			return;
-		} 
-		if (c == List.SELECT_COMMAND) {
-			this.levelIndex = this.game.levelIndex;
-			loadLevel(this.levelIndex);
-			this.game.selectingLevel = false;
+		} else if (c == this.newGame) {
+			loadLevel(0);
+			display.setCurrent(this.game);
+		} else if (c == this.selectLevel) {
+			this.selectLevelChoices.setSelectedIndex(this.levelIndex, true);
+			display.setCurrent(this.selectLevelForm);
+		} else if (c == this.selectLevelAccept) {
+			if (this.selectLevelChoices.getSelectedIndex() != this.levelIndex) {
+				loadLevel(this.selectLevelChoices.getSelectedIndex());
+			}
+			display.setCurrent(this.game);
+		}  else if (c == List.SELECT_COMMAND) {
+			// Triggered by the game after a level is completed
+			display.setCurrent(new Alert("Well Done", "Well Done!\nYou have completed level " + (this.levelIndex + 1) + "!", null, AlertType.INFO));
+			loadLevel((this.levelIndex + 1) % 16);
 		} 
 	}
 	

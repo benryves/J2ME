@@ -38,9 +38,6 @@ public final class GameScreen extends Canvas implements Runnable {
 	boolean gameOver = true;
 	int gameOverFade = 0;
 	
-	boolean selectingLevel = true;
-	int levelIndex = 0;
-	
 	Image bufferImage;
 	Graphics buffer;
 	
@@ -51,8 +48,6 @@ public final class GameScreen extends Canvas implements Runnable {
 	private CommandListener commandListener;
 	
 	static Image imgTiles;
-	static Image imgWellDone;
-	static Image imgSelectLevel;
 	
 	public final void setCommandListener(CommandListener paramCommandListener) {
 		super.setCommandListener(paramCommandListener);
@@ -86,8 +81,6 @@ public final class GameScreen extends Canvas implements Runnable {
 		
 		try {
 			this.imgTiles = Image.createImage("/tiles" + tileFilename + ".png");
-			this.imgWellDone = Image.createImage("/welldone.png");
-			this.imgSelectLevel = Image.createImage("/selectlevel.png");
 		} catch (IOException iOException) {}
 		
 		this.bufferImage = Image.createImage(this.scrWidth, this.scrHeight);
@@ -215,80 +208,51 @@ public final class GameScreen extends Canvas implements Runnable {
 		g.setClip(0, 0, this.scrWidth, this.scrHeight);
 		g.fillRect(0, 0, this.scrWidth, this.scrHeight);
 		
-		if (!this.selectingLevel) {
-			int clipY = this.boardOriginY;
-			for (int y = 0; y < BOARD_HEIGHT; y++) {
-				int clipX = this.boardOriginX;
-				for (int x = 0; x < BOARD_WIDTH; x++) {
-					if (this.board[x][y] != 0) {
-						g.setClip(clipX, clipY, this.tileWidth, this.tileHeight);
-						g.drawImage(imgTiles, clipX - (this.board[x][y] - 1) * this.tileWidth, clipY, Graphics.TOP | Graphics.LEFT);
-					} 
-					clipX += this.tileWidth;
+		int clipY = this.boardOriginY;
+		for (int y = 0; y < BOARD_HEIGHT; y++) {
+			int clipX = this.boardOriginX;
+			for (int x = 0; x < BOARD_WIDTH; x++) {
+				if (this.board[x][y] != 0) {
+					g.setClip(clipX, clipY, this.tileWidth, this.tileHeight);
+					g.drawImage(imgTiles, clipX - (this.board[x][y] - 1) * this.tileWidth, clipY, Graphics.TOP | Graphics.LEFT);
 				} 
-				clipY += this.tileHeight;
+				clipX += this.tileWidth;
 			} 
-			g.setClip(this.boardOriginX + this.tileWidth * this.cursorX, this.boardOriginY + this.tileHeight * this.cursorY, this.tileWidth, this.tileHeight);
-			g.drawImage(imgTiles, this.boardOriginX + (this.tileWidth * this.cursorX) - this.tileWidth * (38 + this.cursorFrame), this.boardOriginY + this.tileHeight * this.cursorY, Graphics.TOP | Graphics.LEFT);
-			if (this.laserFired) {
-				int j = this.board[this.laserX][this.laserY];
-				int k = 0;
-				if (j == 0 && this.laserDX == 0) {
-					k = 1;
-				} else if (j > 10 && j < 15) {
-					k = j - 9;
-				} 
-				g.setClip(this.boardOriginX + this.tileWidth * this.laserX, this.boardOriginY + this.tileHeight * this.laserY, this.tileWidth, this.tileHeight);
-				g.drawImage(imgTiles, this.boardOriginX + (this.tileWidth * this.laserX) - this.tileWidth * (32 + k), this.boardOriginY + this.tileHeight * this.laserY, Graphics.TOP | Graphics.LEFT);
-			} 
-			g.setClip(0, 0, this.scrWidth, this.scrHeight);
-			if (this.gameOver) {
-				g.setColor(0);
-				for (int b = 0; b < this.scrHeight; b += 2) {
-					g.drawLine(0, b, this.gameOverFade, b);
-					g.drawLine(this.scrWidth, b + 1, this.scrWidth - this.gameOverFade, b + 1);
-				} 
-				if (this.gameOverFade >= this.scrWidth)
-					g.drawImage(imgWellDone, this.scrXCentre, this.scrYCentre, 3); 
-			} 
-		} else {
-			for (int b = -3; b <= 3; b++) {
-				int i = 255 - Math.abs(b * 70);
-				g.setColor(i | i << 8 | i << 16);
-				int j;
-				if ((j = b + this.levelIndex + 1) < 1)
-					j += 16; 
-				if (j > 16)
-					j -= 16; 
-				String str = "" + j;
-				if (j < 10)
-					str = "0" + str; 
-				g.drawImage(imgSelectLevel, this.scrXCentre, this.scrYCentre - 12, 3);
-				g.drawString(str, this.scrXCentre + b * 20, this.scrYCentre + 6, 17);
-			} 
+			clipY += this.tileHeight;
 		} 
+		g.setClip(this.boardOriginX + this.tileWidth * this.cursorX, this.boardOriginY + this.tileHeight * this.cursorY, this.tileWidth, this.tileHeight);
+		g.drawImage(imgTiles, this.boardOriginX + (this.tileWidth * this.cursorX) - this.tileWidth * (38 + this.cursorFrame), this.boardOriginY + this.tileHeight * this.cursorY, Graphics.TOP | Graphics.LEFT);
+		if (this.laserFired) {
+			int j = this.board[this.laserX][this.laserY];
+			int k = 0;
+			if (j == 0 && this.laserDX == 0) {
+				k = 1;
+			} else if (j > 10 && j < 15) {
+				k = j - 9;
+			} 
+			g.setClip(this.boardOriginX + this.tileWidth * this.laserX, this.boardOriginY + this.tileHeight * this.laserY, this.tileWidth, this.tileHeight);
+			g.drawImage(imgTiles, this.boardOriginX + (this.tileWidth * this.laserX) - this.tileWidth * (32 + k), this.boardOriginY + this.tileHeight * this.laserY, Graphics.TOP | Graphics.LEFT);
+		} 
+		g.setClip(0, 0, this.scrWidth, this.scrHeight);
+		if (this.gameOver) {
+			g.setColor(0);
+			for (int b = 0; b < this.scrHeight; b += 2) {
+				g.drawLine(0, b, this.gameOverFade, b);
+				g.drawLine(this.scrWidth, b + 1, this.scrWidth - this.gameOverFade, b + 1);
+			} 
+		}
 		
 		originalBuffer.drawImage(this.bufferImage, 0, 0, Graphics.TOP | Graphics.LEFT);
+		
+		if (this.gameOver && this.gameOverFade >= this.scrWidth) {
+			// Trigger selecting the next level
+			this.commandListener.commandAction(List.SELECT_COMMAND, (Displayable)this);
+		}
 	}
 	
 	protected final void keyPressed(int paramInt) {
 		int keyAction = getGameAction(paramInt);
-		if (this.selectingLevel) {
-			if (keyAction == Canvas.LEFT) {
-				this.levelIndex--;
-			} else if (keyAction == Canvas.RIGHT) {
-				this.levelIndex++;
-			} 
-			if (this.levelIndex == -1)
-				this.levelIndex = 15; 
-			if (this.levelIndex == 16)
-				this.levelIndex = 0; 
-			if (keyAction == Canvas.FIRE) {
-				this.gameOver = false;
-				this.commandListener.commandAction(List.SELECT_COMMAND, (Displayable)this);
-				return;
-			} 
-		} else if (!this.laserFired && !this.selectingLevel && !this.gameOver) {
+		if (!this.laserFired && !this.gameOver) {
 			if (keyAction == Canvas.LEFT) {
 				if (this.cursorX > 0) {
 					this.cursorX--;
@@ -322,8 +286,8 @@ public final class GameScreen extends Canvas implements Runnable {
 				return;
 			} 
 			if (keyAction == Canvas.FIRE && !this.laserFired) {
-				int j;
-				if ((j = this.board[this.cursorX][this.cursorY]) == 1 || j == 15)
+				int j = this.board[this.cursorX][this.cursorY];
+				if (j == 1 || j == 15)
 					fireLaser(this.cursorX, this.cursorY, 0, -1); 
 				if (j == 2 || j == 16)
 					fireLaser(this.cursorX, this.cursorY, 1, 0); 
@@ -371,6 +335,15 @@ public final class GameScreen extends Canvas implements Runnable {
 						this.board[this.cursorX][k] = 6;
 					} 
 				} 
+				/*// Uncommenting this code allows you to skip levels by activating the iris directly
+				if (j == 27) {
+					this.board[this.cursorX][this.cursorY] = 28;
+				} else if (j == 28) {
+					this.board[this.cursorX][this.cursorY] = 0;
+					gameOverFade = 0;
+					gameOver = true;
+				}
+				//*/
 			} 
 		} 
 	}
