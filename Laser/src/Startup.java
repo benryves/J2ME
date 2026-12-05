@@ -6,6 +6,7 @@ import javax.microedition.midlet.*;
 public class Startup extends MIDlet implements CommandListener {
 	
 	int levelIndex;
+	boolean[] completedLevels = new boolean[16];
 	
 	Command exitCommand = new Command("Quit", Command.EXIT, 0);
 	
@@ -136,6 +137,11 @@ public class Startup extends MIDlet implements CommandListener {
 			display.setCurrent(this.game);
 		} else if (c == this.selectLevel) {
 			this.selectLevelChoices.setSelectedIndex(this.levelIndex, true);
+			for (int i = 0; i < this.selectLevelChoices.size(); ++i) {
+				String completion = "";
+				if (this.completedLevels[i]) completion = " (Done)";
+				this.selectLevelChoices.set(i, "Level " + (i + 1) + completion, null);
+			}
 			display.setCurrent(this.selectLevelForm);
 		} else if (c == this.selectLevelAccept) {
 			if (this.selectLevelChoices.getSelectedIndex() == this.levelIndex) {
@@ -150,8 +156,23 @@ public class Startup extends MIDlet implements CommandListener {
 			display.setCurrent(this.game);
 		}  else if (c == List.SELECT_COMMAND) {
 			// Triggered by the game after a level is completed
-			display.setCurrent(new Alert("Well Done", "Well Done!\nYou have completed level " + (this.levelIndex + 1) + "!", null, AlertType.CONFIRMATION));
-			loadLevel((this.levelIndex + 1) % 16);
+			display.setCurrent(new Alert("Well Done", "Well Done!\nYou have completed level " + (this.levelIndex + 1) + "!", null, AlertType.CONFIRMATION), this.game);
+			completedLevels[this.levelIndex] = true;
+			for (int i = 0; i < 16; ++i) {
+				int newLevel = (this.levelIndex + i + 1) % 16;
+				if (!this.completedLevels[newLevel]) {
+					loadLevel(newLevel);
+					return;
+				}
+			}
+			// If we get this far, all levels have been completed.
+			for (int i = 0; i < 16; ++i) {
+				this.completedLevels[i] = false;
+			}
+			this.title.removeCommand(this.resumeGame);
+			this.title.addCommand(this.startGame); 
+			this.loadLevel(0);
+			display.setCurrent(new Alert("Well Done", "Well Done!\nYou have completed all of the levels!", null, AlertType.CONFIRMATION), this.title);
 		} 
 	}
 	
