@@ -21,7 +21,11 @@ public class Startup extends MIDlet implements CommandListener {
 	
 	Form selectLevelForm = new Form("Level");
 	ChoiceGroup selectLevelChoices = new ChoiceGroup("Level Number", ChoiceGroup.EXCLUSIVE);
-	Command selectLevelAccept = new Command("Return to Game", Command.OK, 0);
+	Command selectLevelAccept = new Command("Select", Command.OK, 0);
+	
+	Alert selectLevelAlert = new Alert("Select Level", "Are you sure you want to change level?\nYour current progress will be lost.", null, AlertType.WARNING);
+	Alert resetLevelAlert = new Alert("Reset", "Are you sure you want to reset the level?\nYour current progress will be lost.", null, AlertType.WARNING);
+	Command alertDismiss = new Command("Cancel", Command.BACK, 1);
 	
 	private TitleScreen title;
 	
@@ -41,6 +45,16 @@ public class Startup extends MIDlet implements CommandListener {
 		this.selectLevelForm.append(selectLevelChoices);
 		this.selectLevelForm.addCommand(selectLevelAccept);
 		this.selectLevelForm.setCommandListener(this);
+		
+		// Select level confirmation prompt
+		this.selectLevelAlert.addCommand(alertDismiss);
+		this.selectLevelAlert.addCommand(selectLevelAccept);
+		this.selectLevelAlert.setCommandListener(this);
+		
+		// Reset level confirmation prompt
+		this.resetLevelAlert.addCommand(alertDismiss);
+		this.resetLevelAlert.addCommand(resetLevel);
+		this.resetLevelAlert.setCommandListener(this);
 		
 		// Initalise the game
 		this.game = new GameScreen();
@@ -63,15 +77,35 @@ public class Startup extends MIDlet implements CommandListener {
 			for (int row = 0; row < GameScreen.BOARD_HEIGHT; row++) {
 				for (int column = 0; column < GameScreen.BOARD_WIDTH; column++) {
 					this.game.board[column][row] = inputStream.read();
+					if (this.game.board[column][row] == 27 || this.game.board[column][row] == 28) {
+						this.game.cursorX = column;
+						this.game.cursorY = row;
+					}
 				}
 			} 
 			inputStream.close();
 			this.game.gameOver = false;
 			this.levelIndex = levelIndex;
-			return;
-		} catch (IOException ex) {
-			return;
-		} 
+		} catch (IOException ex) { } 
+	}
+	
+	boolean levelInInitialState() {
+		boolean result = true;
+		try {
+			InputStream inputStream = getClass().getResourceAsStream("/levels");
+			for (int i = 0; i < levelIndex * GameScreen.BOARD_WIDTH * GameScreen.BOARD_HEIGHT; i++) {
+				inputStream.read(); 
+			}
+			for (int row = 0; result && row < GameScreen.BOARD_HEIGHT; row++) {
+				for (int column = 0; result && column < GameScreen.BOARD_WIDTH; column++) {
+					if (this.game.board[column][row] != inputStream.read()) {
+						result = false;
+					}
+				}
+			} 
+			inputStream.close();
+		} catch (IOException ex) { } 
+		return result;
 	}
 	
 	public final void commandAction(Command c, Displayable d) {
@@ -90,8 +124,12 @@ public class Startup extends MIDlet implements CommandListener {
 			}
 			display.setCurrent(this.title);
 		} else if (c == this.resetLevel) {
-			loadLevel(this.levelIndex);
-			this.game.repaint();
+			if (display.getCurrent() == this.resetLevelAlert || levelInInitialState()) {
+				loadLevel(this.levelIndex);
+				display.setCurrent(this.game);
+			} else {
+				display.setCurrent(this.resetLevelAlert);
+			}
 		} else if (c == this.newGame) {
 			loadLevel(0);
 			display.setCurrent(this.game);
@@ -99,13 +137,19 @@ public class Startup extends MIDlet implements CommandListener {
 			this.selectLevelChoices.setSelectedIndex(this.levelIndex, true);
 			display.setCurrent(this.selectLevelForm);
 		} else if (c == this.selectLevelAccept) {
-			if (this.selectLevelChoices.getSelectedIndex() != this.levelIndex) {
+			if (this.selectLevelChoices.getSelectedIndex() == this.levelIndex) {
+				display.setCurrent(this.game);
+			} else if (display.getCurrent() == this.selectLevelAlert || levelInInitialState()) {
 				loadLevel(this.selectLevelChoices.getSelectedIndex());
+				display.setCurrent(this.game);
+			} else {
+				display.setCurrent(this.selectLevelAlert);
 			}
+		} else if (c == this.alertDismiss) {
 			display.setCurrent(this.game);
 		}  else if (c == List.SELECT_COMMAND) {
 			// Triggered by the game after a level is completed
-			display.setCurrent(new Alert("Well Done", "Well Done!\nYou have completed level " + (this.levelIndex + 1) + "!", null, AlertType.INFO));
+			display.setCurrent(new Alert("Well Done", "Well Done!\nYou have completed level " + (this.levelIndex + 1) + "!", null, AlertType.CONFIRMATION));
 			loadLevel((this.levelIndex + 1) % 16);
 		} 
 	}
