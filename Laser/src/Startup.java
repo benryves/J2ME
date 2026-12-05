@@ -11,7 +11,7 @@ public class Startup extends MIDlet implements CommandListener {
 	
 	Command resumeGame = new Command("Resume", Command.SCREEN, 0);
 	
-	Command newGame = new Command("New", Command.OK, 1);
+	Command startGame = new Command("Start", Command.OK, 1);
 	
 	Command returnMain = new Command("Quit", Command.BACK, 0);
 	
@@ -21,7 +21,7 @@ public class Startup extends MIDlet implements CommandListener {
 	
 	Form selectLevelForm = new Form("Level");
 	ChoiceGroup selectLevelChoices = new ChoiceGroup("Level Number", ChoiceGroup.EXCLUSIVE);
-	Command selectLevelAccept = new Command("Select", Command.OK, 0);
+	Command selectLevelAccept = new Command("OK", Command.OK, 0);
 	
 	Alert selectLevelAlert = new Alert("Select Level", "Are you sure you want to change level?\nYour current progress will be lost.", null, AlertType.WARNING);
 	Alert resetLevelAlert = new Alert("Reset", "Are you sure you want to reset the level?\nYour current progress will be lost.", null, AlertType.WARNING);
@@ -35,7 +35,7 @@ public class Startup extends MIDlet implements CommandListener {
 		// Initialise title screen
 		this.title = new TitleScreen();
 		this.title.addCommand(this.exitCommand);
-		this.title.addCommand(this.newGame);
+		this.title.addCommand(this.startGame);
 		this.title.setCommandListener(this);
 		
 		// Level select form
@@ -44,6 +44,7 @@ public class Startup extends MIDlet implements CommandListener {
 		}
 		this.selectLevelForm.append(selectLevelChoices);
 		this.selectLevelForm.addCommand(selectLevelAccept);
+		this.selectLevelForm.addCommand(alertDismiss);
 		this.selectLevelForm.setCommandListener(this);
 		
 		// Select level confirmation prompt
@@ -120,7 +121,7 @@ public class Startup extends MIDlet implements CommandListener {
 		} else if (c == this.returnMain) {
 			if (d == this.game) {
 				this.title.addCommand(this.resumeGame); 
-				this.title.removeCommand(this.newGame);
+				this.title.removeCommand(this.startGame);
 			}
 			display.setCurrent(this.title);
 		} else if (c == this.resetLevel) {
@@ -130,7 +131,7 @@ public class Startup extends MIDlet implements CommandListener {
 			} else {
 				display.setCurrent(this.resetLevelAlert);
 			}
-		} else if (c == this.newGame) {
+		} else if (c == this.startGame) {
 			loadLevel(0);
 			display.setCurrent(this.game);
 		} else if (c == this.selectLevel) {
