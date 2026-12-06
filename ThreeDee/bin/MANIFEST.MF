@@ -3,6 +3,6 @@ MIDlet-Description: 3D Engine Demo
 MIDlet-Info-URL: http://www.benryves.com
 MIDlet-Name: ThreeDee
 MIDlet-Vendor: Ben Ryves
-MIDlet-Version: 1.0
+MIDlet-Version: 1.1
 MicroEdition-Configuration: CLDC-1.0
 MicroEdition-Profile: MIDP-1.0
