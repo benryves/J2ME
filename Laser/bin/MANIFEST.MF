@@ -3,5 +3,5 @@ MicroEdition-Configuration: CLDC-1.0
 MIDlet-Name: Laser Mayhem
 MIDlet-Vendor: Ben Ryves
 MIDlet-1: Laser Mayhem, icon.png, Startup
-MIDlet-Version: 1.0
+MIDlet-Version: 1.1
 MicroEdition-Profile: MIDP-1.0

@@ -7,7 +7,7 @@ final class TitleScreen extends Canvas implements Runnable {
 	
 	Image imgTitle;
 	
-	String[] messages = new String[] { "BETA VERSION", "J2ME Version:", "Ben Ryves", "Original Game:", "Kevin Ng", "Levels:", "badja", "", "benryves.com", "" };
+	String[] messages = new String[] { "J2ME Version:", "Ben Ryves", "Original Game:", "Kevin Ng", "Levels:", "badja", "", "benryves.com", "" };
 	int messageIndex = 0;
 	int messageFade = 0;
 	int messageFadeDirection = 20;
