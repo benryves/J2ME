@@ -26,7 +26,7 @@ public final class GameScreen extends Canvas implements Runnable {
 	
 	Thread thread;
 	
-	int cameraDistance = 90;
+	int cameraDistance = 200;
 	
 	int sliceRotateAmount = 0;
 	int sliceRotateAxis = 0;
@@ -36,13 +36,11 @@ public final class GameScreen extends Canvas implements Runnable {
 	boolean fireHeld = false;
 	
 	int[] trigTableQuarter = new int[] { 
-			0, 3, 6, 9, 12, 15, 18, 21, 24, 28, 
-			31, 34, 37, 40, 43, 46, 48, 51, 54, 57, 
-			60, 63, 65, 68, 71, 73, 76, 78, 81, 83, 
-			85, 88, 90, 92, 94, 96, 98, 100, 102, 104, 
-			106, 108, 109, 111, 112, 114, 115, 117, 118, 119, 
-			120, 121, 122, 123, 124, 124, 125, 126, 126, 127, 
-			127, 127, 127, 127 };
+		  0,   6,  13,  19,  25,  31,  38,  44,  50,  56,  62,  69,  75,  81,  87,  92,
+		 98, 104, 110, 116, 121, 127, 132, 137, 143, 148, 153, 158, 163, 168, 172, 177,
+		182, 186, 190, 194, 198, 202, 206, 210, 213, 217, 220, 223, 226, 229, 232, 235,
+		237, 239, 241, 243, 245, 247, 249, 250, 251, 252, 253, 254, 255, 255, 256, 256
+	};
 	
 	int[] trigTable = new int[256];
 	
@@ -372,7 +370,7 @@ public final class GameScreen extends Canvas implements Runnable {
 						int stickerColour = this.stickerPalette[this.cubeStickers[faceIndex][i5][(stickerY + 1)]];
 						if ((faceIndex != this.selectedFace) || (i5 != this.selectedStickerX) || (stickerY + 1 != this.selectedStickerY))
 						{
-							int shade = (int)(64L + this.rotatedNormal[2]) * 4;
+							int shade = (int)(128L + this.rotatedNormal[2]) * 3 / 2;
 							
 							int b = (stickerColour & 0xFF) - shade;
 							stickerColour >>= 8;
@@ -413,7 +411,7 @@ public final class GameScreen extends Canvas implements Runnable {
 	}
 	
 	final void buildMatrixRX(int angle, long[][] matrix) {
-		matrix[0][0] = 127L;
+		matrix[0][0] = 256L;
 		matrix[0][1] = 0L;
 		matrix[0][2] = 0L;
 		
@@ -432,7 +430,7 @@ public final class GameScreen extends Canvas implements Runnable {
 		matrix[0][2] = sin(angle);
 		
 		matrix[1][0] = 0L;
-		matrix[1][1] = 128L;
+		matrix[1][1] = 256L;
 		matrix[1][2] = 0L;
 		
 		matrix[2][0] = -sin(angle);
@@ -443,7 +441,7 @@ public final class GameScreen extends Canvas implements Runnable {
 	final void multiplyMatrix(long[][] matrixA, long[][] matrixB, long[][] matrixOut) {
 		for (int b = 0; b < 3; b++) {
 			for (int b1 = 0; b1 < 3; b1++) {
-				matrixOut[b][b1] = (matrixA[b][0] * matrixB[0][b1] + matrixA[b][1] * matrixB[1][b1] + matrixA[b][2] * matrixB[2][b1]) / 128L; 
+				matrixOut[b][b1] = (matrixA[b][0] * matrixB[0][b1] + matrixA[b][1] * matrixB[1][b1] + matrixA[b][2] * matrixB[2][b1]) / 256L; 
 			}
 		}
 	}
