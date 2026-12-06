@@ -48,16 +48,6 @@ public class Startup extends MIDlet implements CommandListener {
 		this.selectLevelForm.addCommand(alertDismiss);
 		this.selectLevelForm.setCommandListener(this);
 		
-		// Select level confirmation prompt
-		this.selectLevelAlert.addCommand(alertDismiss);
-		this.selectLevelAlert.addCommand(selectLevelAccept);
-		this.selectLevelAlert.setCommandListener(this);
-		
-		// Reset level confirmation prompt
-		this.resetLevelAlert.addCommand(alertDismiss);
-		this.resetLevelAlert.addCommand(resetLevel);
-		this.resetLevelAlert.setCommandListener(this);
-		
 		// Initalise the game
 		this.game = new GameScreen();
 		this.game.addCommand(this.returnMain);
@@ -130,7 +120,18 @@ public class Startup extends MIDlet implements CommandListener {
 				loadLevel(this.levelIndex);
 				display.setCurrent(this.game);
 			} else {
-				display.setCurrent(this.resetLevelAlert);
+				// Alert throws IllegalStateException on some devices, so skip if it does that
+				try {
+					this.resetLevelAlert.removeCommand(alertDismiss);
+					this.resetLevelAlert.removeCommand(resetLevel);
+					this.resetLevelAlert.addCommand(alertDismiss);
+					this.resetLevelAlert.addCommand(resetLevel);
+					this.resetLevelAlert.setCommandListener(this);
+					display.setCurrent(this.resetLevelAlert);
+				} catch (IllegalStateException ex) {
+					loadLevel(this.levelIndex);
+					display.setCurrent(this.game);
+				}
 			}
 		} else if (c == this.startGame) {
 			loadLevel(0);
@@ -150,7 +151,18 @@ public class Startup extends MIDlet implements CommandListener {
 				loadLevel(this.selectLevelChoices.getSelectedIndex());
 				display.setCurrent(this.game);
 			} else {
-				display.setCurrent(this.selectLevelAlert);
+				// Alert throws IllegalStateException on some devices, so skip if it does that
+				try {
+					this.selectLevelAlert.removeCommand(alertDismiss);
+					this.selectLevelAlert.removeCommand(selectLevelAccept);
+					this.selectLevelAlert.addCommand(alertDismiss);
+					this.selectLevelAlert.addCommand(selectLevelAccept);
+					this.selectLevelAlert.setCommandListener(this);
+					display.setCurrent(this.selectLevelAlert);
+				} catch (IllegalStateException ex) {
+					loadLevel(this.selectLevelChoices.getSelectedIndex());
+					display.setCurrent(this.game);
+				}
 			}
 		} else if (c == this.alertDismiss) {
 			display.setCurrent(this.game);
