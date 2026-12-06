@@ -202,48 +202,38 @@ public final class GameScreen extends Canvas implements Runnable {
 		projectAndQueueTriangle(this.triangleVertices, colour);
 	}
 	
-	protected final void queueTriangle(int paramInt1, int paramInt2, int paramInt3, int paramInt4, int paramInt5, int paramInt6, int paramInt7, int paramInt8) {
-		if ((paramInt3 - paramInt1) * (paramInt6 - paramInt2) - (paramInt4 - paramInt2) * (paramInt5 - paramInt1) > 0) {
-			this.triangleList[this.triangleListIndex][0] = paramInt1;
-			this.triangleList[this.triangleListIndex][1] = paramInt2;
-			this.triangleList[this.triangleListIndex][2] = paramInt3;
-			this.triangleList[this.triangleListIndex][3] = paramInt4;
-			this.triangleList[this.triangleListIndex][4] = paramInt5;
-			this.triangleList[this.triangleListIndex][5] = paramInt6;
-			this.triangleList[this.triangleListIndex][6] = paramInt8;
+	protected final void queueTriangle(int x0, int y0, int x1, int y1, int x2, int y2, int depth, int colour) {
+		if ((x1 - x0) * (y2 - y0) - (y1 - y0) * (x2 - x0) > 0) {
+			this.triangleList[this.triangleListIndex][0] = x0;
+			this.triangleList[this.triangleListIndex][1] = y0;
+			this.triangleList[this.triangleListIndex][2] = x1;
+			this.triangleList[this.triangleListIndex][3] = y1;
+			this.triangleList[this.triangleListIndex][4] = x2;
+			this.triangleList[this.triangleListIndex][5] = y2;
+			this.triangleList[this.triangleListIndex][6] = colour;
 			this.zBuffer[this.triangleListIndex][0] = this.triangleListIndex;
-			this.zBuffer[this.triangleListIndex][1] = paramInt7;
+			this.zBuffer[this.triangleListIndex][1] = depth;
 			this.triangleListIndex++;
-		} 
+		}
 	}
 	
-	final void quicksort(int[][] paramArrayOfint, int paramInt1, int paramInt2) {
-		int i = paramInt1;
-		int j = paramInt2;
-		int k = paramArrayOfint[(paramInt1 + paramInt2) / 2][1];
-		while (true) {
-			while (paramArrayOfint[i][1] < k)
-				i++; 
-			while (paramArrayOfint[j][1] > k)
-				j--; 
-			if (i <= j) {
-				for (int b = 0; b < 2; b++) {
-					int m = paramArrayOfint[i][b];
-					paramArrayOfint[i][b] = paramArrayOfint[j][b];
-					paramArrayOfint[j][b] = m;
-				} 
-				i++;
-				j--;
-			} 
-			if (i > j) {
-				if (paramInt1 < j)
-					quicksort(paramArrayOfint, paramInt1, j); 
-				if (i < paramInt2)
-					quicksort(paramArrayOfint, i, paramInt2); 
-				return;
-			} 
-		} 
-	} 
+	void quicksort (int[][] a, int lo, int hi) {
+		int i=lo, j=hi, h;
+		int x=a[(lo+hi)/2][1];
+		do {
+			while (a[i][1]<x) i++; 
+			while (a[j][1]>x) j--;
+			if (i<=j) {
+				for (int s=0; s<2; s++) {
+					h=a[i][s]; a[i][s]=a[j][s]; a[j][s]=h;
+				}
+				i++; j--;
+			}
+		} while (i<=j);
+
+		if (lo<j) quicksort(a, lo, j);
+		if (i<hi) quicksort(a, i, hi);
+	}
 	
 	protected final void projectAndQueueTriangle(long[][] vertices, int colour) {
 		long l1 = vertices[1][0] - vertices[0][0];
@@ -259,7 +249,7 @@ public final class GameScreen extends Canvas implements Runnable {
 				vertices[i][1] = this.scrYCentre - vertices[i][1] * this.viewportSize / z;
 				depth += (int)vertices[i][2];
 			} 
-			queueTriangle((int)vertices[0][0], (int)vertices[0][1], (int)vertices[1][0], (int)vertices[1][1], (int)vertices[2][0], (int)vertices[2][1], (int)(depth * dotProduct), colour);
+			queueTriangle((int)vertices[0][0], (int)vertices[0][1], (int)vertices[1][0], (int)vertices[1][1], (int)vertices[2][0], (int)vertices[2][1], depth, colour);
 		} 
 	}
 	
@@ -406,9 +396,9 @@ public final class GameScreen extends Canvas implements Runnable {
 			}
 		}
 
-		quicksort(this.zBuffer, 0, this.triangleListIndex / 2);
+		quicksort(this.zBuffer, 0, this.triangleListIndex - 1);
 		
-		for (int i = 0; i < triangleListIndex; ++i) {
+		for (int i = triangleListIndex - 1; i >= 0; --i) {
 			int j = this.zBuffer[i][0];
 			paramGraphics.setColor(this.triangleList[j][6]);
 			drawTriangle(paramGraphics, this.triangleList[j][0], this.triangleList[j][1], this.triangleList[j][2], this.triangleList[j][3], this.triangleList[j][4], this.triangleList[j][5]);
