@@ -411,7 +411,7 @@ public final class GameScreen extends Canvas implements Runnable {
 
 		quicksort(this.zBuffer, 0, this.triangleListIndex / 2);
 		
-		for (int i = this.triangleListIndex - 1; i >= 0; i--) {
+		for (int i = 0; i < triangleListIndex; ++i) {
 			int j = this.zBuffer[i][0];
 			paramGraphics.setColor(this.triangleList[j][6]);
 			drawTriangle(paramGraphics, this.triangleList[j][0], this.triangleList[j][1], this.triangleList[j][2], this.triangleList[j][3], this.triangleList[j][4], this.triangleList[j][5]);
