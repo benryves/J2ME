@@ -26,7 +26,7 @@ public final class GameScreen extends Canvas implements Runnable {
 	
 	Thread thread;
 	
-	int cameraDistance = 200;
+	int cameraDistance = 350;
 	
 	int sliceRotateAmount = 0;
 	int sliceRotateAxis = 0;
@@ -157,12 +157,9 @@ public final class GameScreen extends Canvas implements Runnable {
 	final void tick(long currentTime) {
 		for (long l = this.lastTickTime; l < currentTime; l += 15L) {
 			
-			// Allow unlimited rotation around the Y axis
+			// Allow unlimited rotation around the axes
 			this.rotateY = (this.rotateY + this.rotateDY) & 255;
-			
-			// Clamp rotation around the X axis
-			int rX = (this.rotateX + this.rotateDX) & 255;
-			if (rX < 64 || rX > 192) this.rotateX = rX;
+			this.rotateX = (this.rotateX + this.rotateDX) & 255;
 			
 			if (this.sliceRotateAmount > 0) this.sliceRotateAmount--;
 			if (this.sliceRotateAmount < 0) this.sliceRotateAmount++;
@@ -256,9 +253,12 @@ public final class GameScreen extends Canvas implements Runnable {
 		(paramGraphics = this.buffer).setColor(0);
 		paramGraphics.fillRect(0, 0, this.scrWidth, this.scrHeight);
 		this.triangleListIndex = 0;
-		buildMatrixRY(this.rotateY, this.rotateYMatrix);
+		
+		
 		buildMatrixRX(this.rotateX, this.rotateXMatrix);
+		buildMatrixRY(this.rotateY, this.rotateYMatrix);
 		multiplyMatrix(this.rotateYMatrix, this.rotateXMatrix, this.cubeRotateMatrix);
+		
 		if (this.sliceRotateAmount != 0) {
 			if (this.sliceRotateAxis == 0) {
 				buildMatrixRY(this.rotateY + this.sliceRotateAmount, this.rotateYMatrix);
@@ -370,7 +370,7 @@ public final class GameScreen extends Canvas implements Runnable {
 						int stickerColour = this.stickerPalette[this.cubeStickers[faceIndex][i5][(stickerY + 1)]];
 						if ((faceIndex != this.selectedFace) || (i5 != this.selectedStickerX) || (stickerY + 1 != this.selectedStickerY))
 						{
-							int shade = (int)(128L + this.rotatedNormal[2]) * 3 / 2;
+							int shade = (int)(256L + this.rotatedNormal[2]) / 2;
 							
 							int b = (stickerColour & 0xFF) - shade;
 							stickerColour >>= 8;
@@ -406,7 +406,7 @@ public final class GameScreen extends Canvas implements Runnable {
 	
 	final void transformVertex(long[] vertexIn, long[] vertexOut, long[][] matrix) {
 		for (int b = 0; b < 3; b++) {
-			vertexOut[b] = (vertexIn[0] * matrix[0][b] + vertexIn[1] * matrix[1][b] + vertexIn[2] * matrix[2][b]) / 512L; 
+			vertexOut[b] = (vertexIn[0] * matrix[0][b] + vertexIn[1] * matrix[1][b] + vertexIn[2] * matrix[2][b]) / 256L; 
 		}
 	}
 	
@@ -436,6 +436,26 @@ public final class GameScreen extends Canvas implements Runnable {
 		matrix[2][0] = -sin(angle);
 		matrix[2][1] = 0L;
 		matrix[2][2] = cos(angle);
+	}
+	
+	final void buildMatrixRAxis(int angle, long x, long y, long z, long[][] matrix) {
+		
+		long s = sin(angle);
+		long c = cos(angle);
+		
+		long ic = 256L - c;
+		
+		matrix[0][0] = ((x * x * ic) / 65536L) + c;
+		matrix[0][1] = ((x * y * ic) / 65536L) - (z * s) / 256L;
+		matrix[0][2] = ((x * z * ic) / 65536L) + (y * s) / 256L;
+		
+		matrix[1][0] = ((x * y * ic) / 65536L) + (z * s) / 256L;
+		matrix[1][1] = ((y * y * ic) / 65536L) + c;
+		matrix[1][2] = ((y * z * ic) / 65536L) - (x * s) / 256L;
+		
+		matrix[2][0] = ((x * z * ic) / 65536L) - (y * s) / 256L;
+		matrix[2][1] = ((y * z * ic) / 65536L) + (x * s) / 256L;
+		matrix[2][2] = ((z * z * ic) / 65536L) + c;
 	}
 	
 	final void multiplyMatrix(long[][] matrixA, long[][] matrixB, long[][] matrixOut) {
