@@ -158,10 +158,13 @@ public final class GameScreen extends Canvas implements Runnable {
 	
 	final void tick(long currentTime) {
 		for (long l = this.lastTickTime; l < currentTime; l += 15L) {
-			this.rotateY = mod(this.rotateY + this.rotateDY, 256);
 			
-			int i = mod(this.rotateX + this.rotateDX, 256);
-			if (i  < 64 || i > 192) this.rotateX = i; 
+			// Allow unlimited rotation around the Y axis
+			this.rotateY = (this.rotateY + this.rotateDY) & 255;
+			
+			// Clamp rotation around the X axis
+			int rX = (this.rotateX + this.rotateDX) & 255;
+			if (rX < 64 || rX > 192) this.rotateX = rX;
 			
 			if (this.sliceRotateAmount > 0) this.sliceRotateAmount--;
 			if (this.sliceRotateAmount < 0) this.sliceRotateAmount++;
@@ -169,14 +172,8 @@ public final class GameScreen extends Canvas implements Runnable {
 		this.lastTickTime = currentTime;
 	}
 	
-	final int mod(int value, int divisor) {
-		while (value < 0) value += divisor;
-		while (value >= divisor) value -= divisor; 
-		return value;
-	}
-	
 	final int sin(int angle) {
-		return this.trigTable[mod(angle, 256)];
+		return this.trigTable[angle & 255];
 	}
 	
 	final int cos(int angle) {
@@ -283,14 +280,14 @@ public final class GameScreen extends Canvas implements Runnable {
 			multiplyMatrix(this.rotateYMatrix, this.rotateXMatrix, this.sliceRotateMatrix);
 		} 
 		
-		this.selectedFace = this.faceFromAngleRY[mod(mod(this.rotateY + 32, 256) >> 6, 4)];
-		this.selectedStickerX = mod(this.rotateY - 32, 256) % 64 / 24;
+		this.selectedFace = this.faceFromAngleRY[((((this.rotateY + 32) & 255)) >> 6) & 3];
+		this.selectedStickerX = ((this.rotateY - 32) & 63) / 24;
 		
 		paramGraphics.setColor(0xFFFFFF);
-		this.rotateX = mod(this.rotateX, 256);
+		this.rotateX = this.rotateX & 255;
 		
 		if (this.rotateX < 32 || this.rotateX > 224) {
-			this.selectedStickerY = mod(this.rotateX - 32, 256) % 64 / 24;
+			this.selectedStickerY = ((this.rotateX - 32) & 63) / 24;
 		} else if (this.rotateX > 192) {
 			this.selectedStickerY = 0;
 		} else {
