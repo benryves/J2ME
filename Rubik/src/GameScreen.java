@@ -211,8 +211,27 @@ public final class GameScreen extends Canvas implements Runnable {
 		this.sliceRotateAmount = -63 * direction;
 	}
 	
+	void rotatePolV(int direction) {
+		this.sliceRotateAxis = -1;
+		this.sliceRotateIndex = 0;
+		int poleFrontFace = this.faceFromAngleRY[((((this.rotateY + 32) & 255)) / 64) & 3];
+		switch (poleFrontFace) {
+			case FACE_FRONT:
+			case FACE_BACK:
+				this.sliceRotateAxis = 0; // Rotate around X
+				break;
+			case FACE_LEFT:
+			case FACE_RIGHT:
+				this.sliceRotateAxis = 2; // Rotate around Z
+				break;
+		}
+		if (this.sliceRotateAxis >= 0) {
+			this.sliceRotateAmount = -63 * this.faceAxes[poleFrontFace][this.sliceRotateAxis][1] * direction;
+		}
+	}
 	
 	void rotateSelectedStickerV(int direction) {
+		this.sliceRotateAxis = -1;
 		switch (this.selectedFace) {
 			case FACE_FRONT:
 			case FACE_BACK:
@@ -222,8 +241,12 @@ public final class GameScreen extends Canvas implements Runnable {
 			case FACE_RIGHT:
 				this.sliceRotateAxis = 2; // Rotate around Z
 				break;
-			default:
-				this.sliceRotateAxis = -1;
+			case FACE_TOP:
+			case FACE_BOTTOM:
+				if (this.selectedStickerX == 0 || this.selectedStickerY == 0) {
+					rotatePolV(direction);
+					return;
+				}
 				break;
 		}
 		if (this.sliceRotateAxis >= 0) {
