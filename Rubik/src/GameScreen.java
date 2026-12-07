@@ -163,7 +163,50 @@ public final class GameScreen extends Canvas implements Runnable {
 		} 
 	}
 	
+	void rotateSelectedStickerH(int direction) {
+		this.sliceRotateAxis = 1; // Rotate around Y
+		switch (this.selectedFace) {
+			case FACE_FRONT:
+			case FACE_BACK:
+			case FACE_LEFT:
+			case FACE_RIGHT:
+				this.sliceRotateIndex = this.selectedStickerY;
+				break;
+			case FACE_TOP:
+				this.sliceRotateIndex = -1;
+				break;
+			case FACE_BOTTOM:
+				this.sliceRotateIndex = +1;
+				break;
+		}
+		this.sliceRotateAmount = -63 * direction;
+	}
+	
+	
+	void rotateSelectedStickerV(int direction) {
+		switch (this.selectedFace) {
+			case FACE_FRONT:
+			case FACE_BACK:
+				this.sliceRotateAxis = 0; // Rotate around X
+				break;
+			case FACE_LEFT:
+			case FACE_RIGHT:
+				this.sliceRotateAxis = 2; // Rotate around Z
+				break;
+			default:
+				this.sliceRotateAxis = -1;
+				break;
+		}
+		if (this.sliceRotateAxis >= 0) {
+			// Look up the index of what to rotate based on the sticker location
+			this.sliceRotateIndex = this.cubeLocations[this.selectedFace][this.selectedStickerX + 1][this.selectedStickerY + 1][this.sliceRotateAxis];
+			this.sliceRotateAmount = -63 * this.faceAxes[this.selectedFace][this.sliceRotateAxis][1] * direction;
+		}
+	}
+	
 	final void tick(long currentTime) {
+		
+		// Update rotation amount
 		for (long l = this.lastTickTime; l < currentTime; l += 15L) {
 			
 			// Freely rotate around the Y axis
@@ -180,7 +223,54 @@ public final class GameScreen extends Canvas implements Runnable {
 			
 			if (this.sliceRotateAmount > 0) this.sliceRotateAmount--;
 			if (this.sliceRotateAmount < 0) this.sliceRotateAmount++;
-		} 
+		}
+		
+		// Handle face selection
+		this.selectedFace = this.faceFromAngleRX[((((this.rotateX + 32) & 255)) / 64) & 3];
+		if (this.selectedFace == -1) {
+			// Not the top or bottom
+			this.selectedFace = this.faceFromAngleRY[((((this.rotateY + 32) & 255)) / 64) & 3];
+			this.selectedStickerX = ((this.rotateY - 32) & 63) / 24 - 1;
+			this.selectedStickerY = ((this.rotateX - 32) & 63) / 24 - 1;
+		} else {
+			// Either top or bottom
+			switch (selectedFace) {
+				case FACE_TOP:
+					if (sin(this.rotateX) < -240) {
+						// Tilted too far, select the midpoint
+						this.selectedStickerX = 0;
+						this.selectedStickerY = 0;
+					} else {
+						// Select the sticke closest to the screen
+						this.selectedStickerX = -sin(this.rotateY);
+						this.selectedStickerY = -cos(this.rotateY);
+					}
+					break;
+				case FACE_BOTTOM:
+					if (sin(this.rotateX) > +240) {
+						// Tilted too far, select the midpoint
+						this.selectedStickerX = 0;
+						this.selectedStickerY = 0;
+					} else {
+						// Select the sticker closest to the screen
+						this.selectedStickerX = sin(-this.rotateY);
+						this.selectedStickerY = cos(-this.rotateY);
+					}
+					break;
+				default:
+					this.selectedStickerX = 0;
+					this.selectedStickerY = 0;
+					break;
+			}
+			this.selectedStickerX /= 128;
+			this.selectedStickerY /= 128;
+			if (this.selectedStickerX < 0) this.selectedStickerX = -1;
+			if (this.selectedStickerX > 0) this.selectedStickerX = +1;
+			if (this.selectedStickerY < 0) this.selectedStickerY = -1;
+			if (this.selectedStickerY > 0) this.selectedStickerY = +1;
+		}
+		
+		
 		this.lastTickTime = currentTime;
 	}
 	
@@ -282,53 +372,6 @@ public final class GameScreen extends Canvas implements Runnable {
 			multiplyMatrix(this.rotateSMatrix, this.cubeRotateMatrix, this.sliceRotateMatrix);
 		}
 		
-		// Start by trying to get the selected face from the rotation around the X axis
-		this.selectedFace = this.faceFromAngleRX[((((this.rotateX + 32) & 255)) / 64) & 3];
-		if (this.selectedFace == -1) {
-			// Not the top or bottom
-			this.selectedFace = this.faceFromAngleRY[((((this.rotateY + 32) & 255)) / 64) & 3];
-			this.selectedStickerX = ((this.rotateY - 32) & 63) / 24 - 1;
-			this.selectedStickerY = ((this.rotateX - 32) & 63) / 24 - 1;
-		} else {
-			// Either top or bottom
-			switch (selectedFace) {
-				case FACE_TOP:
-					if (sin(this.rotateX) < -240) {
-						// Tilted too far, select the midpoint
-						this.selectedStickerX = 0;
-						this.selectedStickerY = 0;
-					} else {
-						// Select the sticke closest to the screen
-						this.selectedStickerX = -sin(this.rotateY);
-						this.selectedStickerY = -cos(this.rotateY);
-					}
-					break;
-				case FACE_BOTTOM:
-					if (sin(this.rotateX) > +240) {
-						// Tilted too far, select the midpoint
-						this.selectedStickerX = 0;
-						this.selectedStickerY = 0;
-					} else {
-						// Select the sticker closest to the screen
-						this.selectedStickerX = sin(-this.rotateY);
-						this.selectedStickerY = cos(-this.rotateY);
-					}
-					break;
-				default:
-					this.selectedStickerX = 0;
-					this.selectedStickerY = 0;
-					break;
-			}
-			this.selectedStickerX /= 128;
-			this.selectedStickerY /= 128;
-			if (this.selectedStickerX < 0) this.selectedStickerX = -1;
-			if (this.selectedStickerX > 0) this.selectedStickerX = +1;
-			if (this.selectedStickerY < 0) this.selectedStickerY = -1;
-			if (this.selectedStickerY > 0) this.selectedStickerY = +1;
-		}
-		
-		this.rotateX = this.rotateX & 255;
-		
 		int x = 0;
 		int y = 0;
 		int z = 0;
@@ -388,7 +431,7 @@ public final class GameScreen extends Canvas implements Runnable {
 						this.quadVerticesTransformed[i][2] += this.cameraDistance;
 					}
 					
-					transformVertex(this.faceNormals[faceIndex], this.rotatedNormal, this.cubeRotateMatrix);
+					transformVertex(this.faceNormals[faceIndex], this.rotatedNormal, sliceIsRotating ? this.sliceRotateMatrix : this.cubeRotateMatrix);
 					
 					int stickerColour = this.stickerPalette[this.cubeStickers[faceIndex][stickerX + 1][stickerY + 1]];
 					{
@@ -523,36 +566,33 @@ public final class GameScreen extends Canvas implements Runnable {
 			} else if (gameAction == Canvas.LEFT) {
 				if (this.fireHeld) {
 					// Rotate slice
+					rotateSelectedStickerH(-1);
 				} else {
 					this.rotateDY = -1;
 				}
 			}  else if (gameAction == Canvas.RIGHT) {
 				if (this.fireHeld) {
 					// Rotate slice
+					rotateSelectedStickerH(+1);
 				} else {
 					this.rotateDY = +1;
 				}
 			} else if (gameAction == Canvas.UP) {
 				if (this.fireHeld) {
 					// Rotate slice
+					rotateSelectedStickerV(-1);
 				} else {
 					this.rotateDX = +1;
 				}
 			} else if (gameAction == Canvas.DOWN) {
 				if (this.fireHeld) {
 					// Rotate slice
+					rotateSelectedStickerV(+1);
 				} else {
 					this.rotateDX = -1;
 				}
 			} else if (gameAction == Canvas.FIRE) {
 				this.fireHeld = true;
-				sliceRotateAxis = ((sliceRotateAxis + 2) % 4) - 1;
-			} else if (gameAction == Canvas.GAME_C) {
-				this.sliceRotateIndex = ((this.sliceRotateIndex + 2) % 3) - 1;
-			} else if (gameAction == Canvas.GAME_A) {
-				this.sliceRotateAmount = -63;
-			} else if (gameAction == Canvas.GAME_D) {
-				this.sliceRotateAmount = +63;
 			}
 		} 
 	}
