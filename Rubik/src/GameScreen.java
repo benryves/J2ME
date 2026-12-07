@@ -47,12 +47,12 @@ public final class GameScreen extends Canvas implements Runnable {
 	
 	int viewportSize;
 	
-	final static int FACE_LEFT = 0;
-	final static int FACE_RIGHT = 1;
-	final static int FACE_TOP = 2;
-	final static int FACE_BOTTOM = 3;
-	final static int FACE_FRONT = 4;
-	final static int FACE_BACK = 5;
+	final static int FACE_RIGHT = 0;
+	final static int FACE_LEFT = 1;
+	final static int FACE_BOTTOM = 2;
+	final static int FACE_TOP = 3;
+	final static int FACE_BACK = 4;
+	final static int FACE_FRONT = 5;
 	
 	long[][] faceNormals = new long[][] {
 		{ -256L,    0L,    0L },
@@ -87,7 +87,8 @@ public final class GameScreen extends Canvas implements Runnable {
 	int[][][] cubeStickers = new int[6][3][3];
 	int[][][][] cubeLocations = new int[6][3][3][3];
 	
-	int[] faceFromAngleRY = new int[] { 0, 2, 1, 3 };
+	int[] faceFromAngleRY = new int[] { FACE_FRONT, FACE_LEFT, FACE_BACK, FACE_RIGHT };
+	int[] faceFromAngleRX = new int[] { -1, FACE_BOTTOM, -1, FACE_TOP };
 	
 	int[] stickerPalette = new int[] { 0xFFFFFF, 0x000099, 0x009900, 0xFFFF66, 0xFF6633, 0xCC0000 };
 	
@@ -159,36 +160,6 @@ public final class GameScreen extends Canvas implements Runnable {
 			try {
 				Thread.sleep(1L);
 			} catch (InterruptedException interruptedException) {}
-		} 
-	}
-	
-	final void rotateSliceY(int paramInt) {
-		int[] arrayOfInt = { this.cubeStickers[0][0][paramInt], this.cubeStickers[0][1][paramInt], this.cubeStickers[0][2][paramInt] };
-		int b;
-		for (b = 0; b < 3; b++) {
-			for (int b1 = 0; b1 < 3; b1++)
-				this.cubeStickers[this.faceFromAngleRY[b]][b1][paramInt] = this.cubeStickers[this.faceFromAngleRY[b + 1]][b1][paramInt]; 
-		} 
-		for (b = 0; b < 3; b++)
-			this.cubeStickers[3][b][paramInt] = arrayOfInt[b]; 
-		if (paramInt != 1) {
-			b = 4;
-			if (paramInt == 2)
-				b = 5; 
-			int[][] arrayOfInt1 = new int[3][3];
-			for (int b1 = 0; b1 < 2; b1++) {
-				for (int b2 = 0; b2 < 3; b2++) {
-					for (int b3 = 0; b3 < 3; b3++) {
-						if (b1 == 0) {
-							arrayOfInt1[b2][b3] = this.cubeStickers[b][b2][b3];
-						} else if (paramInt == 2) {
-							this.cubeStickers[b][2 - b3][b2] = arrayOfInt1[b2][b3];
-						} else {
-							this.cubeStickers[b][b3][2 - b2] = arrayOfInt1[b2][b3];
-						} 
-					} 
-				} 
-			} 
 		} 
 	}
 	
@@ -311,19 +282,52 @@ public final class GameScreen extends Canvas implements Runnable {
 			multiplyMatrix(this.rotateSMatrix, this.cubeRotateMatrix, this.sliceRotateMatrix);
 		}
 		
-		this.selectedFace = this.faceFromAngleRY[((((this.rotateY + 32) & 255)) >> 6) & 3];
-		this.selectedStickerX = ((this.rotateY - 32) & 63) / 24;
-		
-		paramGraphics.setColor(0xFFFFFF);
-		this.rotateX = this.rotateX & 255;
-		
-		if (this.rotateX < 32 || this.rotateX > 224) {
-			this.selectedStickerY = ((this.rotateX - 32) & 63) / 24;
-		} else if (this.rotateX > 192) {
-			this.selectedStickerY = 0;
+		// Start by trying to get the selected face from the rotation around the X axis
+		this.selectedFace = this.faceFromAngleRX[((((this.rotateX + 32) & 255)) / 64) & 3];
+		if (this.selectedFace == -1) {
+			// Not the top or bottom
+			this.selectedFace = this.faceFromAngleRY[((((this.rotateY + 32) & 255)) / 64) & 3];
+			this.selectedStickerX = ((this.rotateY - 32) & 63) / 24 - 1;
+			this.selectedStickerY = ((this.rotateX - 32) & 63) / 24 - 1;
 		} else {
-			this.selectedStickerY = 2;
-		} 
+			// Either top or bottom
+			switch (selectedFace) {
+				case FACE_TOP:
+					if (sin(this.rotateX) < -240) {
+						// Tilted too far, select the midpoint
+						this.selectedStickerX = 0;
+						this.selectedStickerY = 0;
+					} else {
+						// Select the sticke closest to the screen
+						this.selectedStickerX = -sin(this.rotateY);
+						this.selectedStickerY = -cos(this.rotateY);
+					}
+					break;
+				case FACE_BOTTOM:
+					if (sin(this.rotateX) > +240) {
+						// Tilted too far, select the midpoint
+						this.selectedStickerX = 0;
+						this.selectedStickerY = 0;
+					} else {
+						// Select the sticker closest to the screen
+						this.selectedStickerX = sin(-this.rotateY);
+						this.selectedStickerY = cos(-this.rotateY);
+					}
+					break;
+				default:
+					this.selectedStickerX = 0;
+					this.selectedStickerY = 0;
+					break;
+			}
+			this.selectedStickerX /= 128;
+			this.selectedStickerY /= 128;
+			if (this.selectedStickerX < 0) this.selectedStickerX = -1;
+			if (this.selectedStickerX > 0) this.selectedStickerX = +1;
+			if (this.selectedStickerY < 0) this.selectedStickerY = -1;
+			if (this.selectedStickerY > 0) this.selectedStickerY = +1;
+		}
+		
+		this.rotateX = this.rotateX & 255;
 		
 		int x = 0;
 		int y = 0;
@@ -406,8 +410,16 @@ public final class GameScreen extends Canvas implements Runnable {
 						stickerColour = (r << 16) + (g << 8) + b;
 					}
 					
-					if (sliceIsRotating && ((lastTickTime / 256) & 1) == 0) {
-						stickerColour = 0xFF00FF;
+					if (((lastTickTime / 256) & 1) == 0) {
+						if (sliceIsRotating) {
+							stickerColour = 0xFF00FF;
+						}
+					} else {
+						if (faceIndex == this.selectedFace) {
+							if (stickerX == this.selectedStickerX && stickerY == this.selectedStickerY) {
+								stickerColour = 0xFFFF00;
+							}
+						}
 					}
 					
 					queueSticker(this.quadVerticesTransformed, stickerColour);
@@ -475,7 +487,7 @@ public final class GameScreen extends Canvas implements Runnable {
 		matrix[2][2] = 256;
 	}
 	
-	final void buildMatrixRAxis(int angle, long x, long y, long z, long[][] matrix) {
+	/*final void buildMatrixRAxis(int angle, long x, long y, long z, long[][] matrix) {
 		
 		long s = sin(angle);
 		long c = cos(angle);
@@ -493,7 +505,7 @@ public final class GameScreen extends Canvas implements Runnable {
 		matrix[2][0] = ((x * z * ic) / 65536L) - (y * s) / 256L;
 		matrix[2][1] = ((y * z * ic) / 65536L) + (x * s) / 256L;
 		matrix[2][2] = ((z * z * ic) / 65536L) + c;
-	}
+	}*/
 	
 	final void multiplyMatrix(long[][] matrixA, long[][] matrixB, long[][] matrixOut) {
 		for (int b = 0; b < 3; b++) {
@@ -510,26 +522,28 @@ public final class GameScreen extends Canvas implements Runnable {
 				this.fillTriangles = !this.fillTriangles;
 			} else if (gameAction == Canvas.LEFT) {
 				if (this.fireHeld) {
-					rotateSliceY(this.selectedStickerY);
-					this.sliceRotateAmount = -63;
-					this.sliceRotateAxis = 1;
+					// Rotate slice
 				} else {
 					this.rotateDY = -1;
 				}
 			}  else if (gameAction == Canvas.RIGHT) {
 				if (this.fireHeld) {
-					for (int i = 0; i < 3; i++) {
-						rotateSliceY(this.selectedStickerY); 
-					}
-					this.sliceRotateAmount = 63;
-					this.sliceRotateAxis = 1;
-				}  else {
+					// Rotate slice
+				} else {
 					this.rotateDY = +1;
 				}
 			} else if (gameAction == Canvas.UP) {
-				this.rotateDX = +1;
+				if (this.fireHeld) {
+					// Rotate slice
+				} else {
+					this.rotateDX = +1;
+				}
 			} else if (gameAction == Canvas.DOWN) {
-				this.rotateDX = -1;
+				if (this.fireHeld) {
+					// Rotate slice
+				} else {
+					this.rotateDX = -1;
+				}
 			} else if (gameAction == Canvas.FIRE) {
 				this.fireHeld = true;
 				sliceRotateAxis = ((sliceRotateAxis + 2) % 4) - 1;
