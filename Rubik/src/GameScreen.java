@@ -232,6 +232,28 @@ public final class GameScreen extends Canvas implements Runnable {
 		// Now move the edge stickers
 		int swap;
 		switch (axis) {
+			case 0: // X
+				while (amount > 0) {
+					for (int i = 0; i < 3; ++i) {
+						swap = this.cubeStickers[FACE_FRONT][1 - index][2 - i];
+						this.cubeStickers[FACE_FRONT][1 - index][2 - i] = this.cubeStickers[FACE_BOTTOM][index + 1][i];
+						this.cubeStickers[FACE_BOTTOM][index + 1][i] = this.cubeStickers[FACE_BACK][index + 1][i];
+						this.cubeStickers[FACE_BACK][index + 1][i] = this.cubeStickers[FACE_TOP][index + 1][i];
+						this.cubeStickers[FACE_TOP][index + 1][i] = swap;
+					}
+					--amount;
+				}
+				while (amount < 0) {
+					for (int i = 0; i < 3; ++i) {
+						swap = this.cubeStickers[FACE_FRONT][1 - index][2 - i];
+						this.cubeStickers[FACE_FRONT][1 - index][2 - i] = this.cubeStickers[FACE_TOP][index + 1][i];
+						this.cubeStickers[FACE_TOP][index + 1][i] = this.cubeStickers[FACE_BACK][index + 1][i];
+						this.cubeStickers[FACE_BACK][index + 1][i] = this.cubeStickers[FACE_BOTTOM][index + 1][i];
+						this.cubeStickers[FACE_BOTTOM][index + 1][i] = swap;
+					}
+					++amount;
+				}
+				break;
 			case 1: // Y
 				while (amount > 0) {
 					for (int i = 0; i < 3; ++i) {
@@ -617,6 +639,8 @@ public final class GameScreen extends Canvas implements Runnable {
 							}
 						}
 					}
+					
+					//stickerColour = this.stickerPalette[1 + stickerY];
 					
 					queueSticker(this.quadVerticesTransformed, stickerColour);
 				}
