@@ -121,6 +121,8 @@ public final class GameScreen extends Canvas implements Runnable {
 			this.trigTable[angle + 192] = -this.trigTableQuarter[63 - angle];
 		} 
 		
+		Random r = new Random();
+		
 		// Turn face axes into cube locations for quick lookup later
 		for (int faceIndex = 0; faceIndex < 6; ++faceIndex) {
 			
@@ -134,12 +136,12 @@ public final class GameScreen extends Canvas implements Runnable {
 			int zd = faceAxes[faceIndex][2][1];
 			
 			int stickerZ = -1;
-			
+    		
 			for (int stickerX = -1; stickerX <= +1; stickerX++) {
 				for (int stickerY = -1; stickerY <= +1; stickerY++) {
 					
 					// Set the default sticker colour
-					this.cubeStickers[faceIndex][stickerX + 1][stickerY + 1] = faceIndex;
+					this.cubeStickers[faceIndex][stickerX + 1][stickerY + 1] = (r.nextInt() & 255) % 6;
 					
 					// Set the cube locations
 					this.cubeLocations[faceIndex][stickerX + 1][stickerY + 1][x] = stickerX * xd;
@@ -163,6 +165,72 @@ public final class GameScreen extends Canvas implements Runnable {
 		} 
 	}
 	
+	void rotateFaceStickers(int face, int amount) {
+		// Rotate the stickers on a face
+		int swap;
+		
+		while (amount > 0) {
+			// Corners
+			swap = this.cubeStickers[face][0][0];
+			this.cubeStickers[face][0][0] = this.cubeStickers[face][0][2];
+			this.cubeStickers[face][0][2] = this.cubeStickers[face][2][2];
+			this.cubeStickers[face][2][2] = this.cubeStickers[face][2][0];
+			this.cubeStickers[face][2][0] = swap;
+			// Edges
+			swap = this.cubeStickers[face][1][0];
+			this.cubeStickers[face][1][0] = this.cubeStickers[face][0][1];
+			this.cubeStickers[face][0][1] = this.cubeStickers[face][1][2];
+			this.cubeStickers[face][1][2] = this.cubeStickers[face][2][1];
+			this.cubeStickers[face][2][1] = swap;
+			--amount;
+		}
+		
+		while (amount < 0) {
+			// Corners
+			swap = this.cubeStickers[face][0][0];
+			this.cubeStickers[face][0][0] = this.cubeStickers[face][2][0];
+			this.cubeStickers[face][2][0] = this.cubeStickers[face][2][2];
+			this.cubeStickers[face][2][2] = this.cubeStickers[face][0][2];
+			this.cubeStickers[face][0][2] = swap;
+			// Edges
+			swap = this.cubeStickers[face][1][0];
+			this.cubeStickers[face][1][0] = this.cubeStickers[face][2][1];
+			this.cubeStickers[face][2][1] = this.cubeStickers[face][1][2];
+			this.cubeStickers[face][1][2] = this.cubeStickers[face][0][1];
+			this.cubeStickers[face][0][1] = swap;
+			++amount;
+		}
+	}
+	
+	void rotateStickers(int axis, int index, int amount) {
+		// Do we need to rotate the face stickers?
+		if (index != 0) {
+			switch (axis) {
+				case 0: // X
+					if (index < 0) {
+						rotateFaceStickers(FACE_LEFT, +amount);
+					} else if (index > 0) {
+						rotateFaceStickers(FACE_RIGHT, -amount);
+					}
+					break;
+				case 1: // Y
+					if (index < 0) {
+						rotateFaceStickers(FACE_TOP, +amount);
+					} else if (index > 0) {
+						rotateFaceStickers(FACE_BOTTOM, -amount);
+					}
+					break;
+				case 2: // Z
+					if (index < 0) {
+						rotateFaceStickers(FACE_FRONT, +amount);
+					} else if (index > 0) {
+						rotateFaceStickers(FACE_BACK, -amount);
+					}
+					break;
+			}
+		}
+	}
+	
 	void rotatePoleH(int direction) {
 		this.sliceRotateAxis = -1;
 		this.sliceRotateIndex = 0;
@@ -178,7 +246,9 @@ public final class GameScreen extends Canvas implements Runnable {
 				break;
 		}
 		if (this.sliceRotateAxis >= 0) {
-			this.sliceRotateAmount = -63 * this.faceAxes[poleFrontFace][this.sliceRotateAxis][1] * direction;
+			direction *= this.faceAxes[poleFrontFace][this.sliceRotateAxis][1];
+			rotateStickers(this.sliceRotateAxis, this.sliceRotateIndex, direction);
+			this.sliceRotateAmount = -63 * direction;
 		}
 	}
 	
@@ -208,6 +278,7 @@ public final class GameScreen extends Canvas implements Runnable {
 				this.sliceRotateIndex = +1;
 				break;
 		}
+		rotateStickers(this.sliceRotateAxis, this.sliceRotateIndex, direction);
 		this.sliceRotateAmount = -63 * direction;
 	}
 	
@@ -226,7 +297,9 @@ public final class GameScreen extends Canvas implements Runnable {
 				break;
 		}
 		if (this.sliceRotateAxis >= 0) {
-			this.sliceRotateAmount = -63 * this.faceAxes[poleFrontFace][this.sliceRotateAxis][1] * direction;
+			direction *= this.faceAxes[poleFrontFace][this.sliceRotateAxis][1];
+			rotateStickers(this.sliceRotateAxis, this.sliceRotateIndex, direction);
+			this.sliceRotateAmount = -63 * direction;
 		}
 	}
 	
@@ -252,7 +325,9 @@ public final class GameScreen extends Canvas implements Runnable {
 		if (this.sliceRotateAxis >= 0) {
 			// Look up the index of what to rotate based on the sticker location
 			this.sliceRotateIndex = this.cubeLocations[this.selectedFace][this.selectedStickerX + 1][this.selectedStickerY + 1][this.sliceRotateAxis];
-			this.sliceRotateAmount = -63 * this.faceAxes[this.selectedFace][this.sliceRotateAxis][1] * direction;
+			direction *= this.faceAxes[this.selectedFace][this.sliceRotateAxis][1];
+			rotateStickers(this.sliceRotateAxis, this.sliceRotateIndex, direction);
+			this.sliceRotateAmount = -63 * direction;
 		}
 	}
 	
@@ -506,13 +581,13 @@ public final class GameScreen extends Canvas implements Runnable {
 					}
 					
 					if (((lastTickTime / 256) & 1) == 0) {
-						if (sliceIsRotating) {
+						/*if (sliceIsRotating) {
 							stickerColour = 0xFF00FF;
-						}
+						}*/
 					} else {
 						if (faceIndex == this.selectedFace) {
 							if (stickerX == this.selectedStickerX && stickerY == this.selectedStickerY) {
-								stickerColour = 0xFFFF00;
+								stickerColour = this.stickerPalette[this.cubeStickers[faceIndex][stickerX + 1][stickerY + 1]];
 							}
 						}
 					}
