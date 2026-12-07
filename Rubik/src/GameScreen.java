@@ -121,8 +121,6 @@ public final class GameScreen extends Canvas implements Runnable {
 			this.trigTable[angle + 192] = -this.trigTableQuarter[63 - angle];
 		} 
 		
-		Random r = new Random();
-		
 		// Turn face axes into cube locations for quick lookup later
 		for (int faceIndex = 0; faceIndex < 6; ++faceIndex) {
 			
@@ -141,7 +139,7 @@ public final class GameScreen extends Canvas implements Runnable {
 				for (int stickerY = -1; stickerY <= +1; stickerY++) {
 					
 					// Set the default sticker colour
-					this.cubeStickers[faceIndex][stickerX + 1][stickerY + 1] = (r.nextInt() & 255) % 6;
+					this.cubeStickers[faceIndex][stickerX + 1][stickerY + 1] = faceIndex;
 					
 					// Set the cube locations
 					this.cubeLocations[faceIndex][stickerX + 1][stickerY + 1][x] = stickerX * xd;
@@ -272,6 +270,28 @@ public final class GameScreen extends Canvas implements Runnable {
 						this.cubeStickers[FACE_RIGHT][i][index + 1] = this.cubeStickers[FACE_BACK][i][index + 1];
 						this.cubeStickers[FACE_BACK][i][index + 1] = this.cubeStickers[FACE_LEFT][i][index + 1];
 						this.cubeStickers[FACE_LEFT][i][index + 1] = swap;
+					}
+					++amount;
+				}
+				break;
+			case 2: // Z
+				while (amount > 0) {
+					for (int i = 0; i < 3; ++i) {
+						swap = this.cubeStickers[FACE_RIGHT][1 - index][i];
+						this.cubeStickers[FACE_RIGHT][1 - index][i] = this.cubeStickers[FACE_BOTTOM][2 - i][1 - index];
+						this.cubeStickers[FACE_BOTTOM][2 - i][1 - index] = this.cubeStickers[FACE_LEFT][index + 1][2 - i];
+						this.cubeStickers[FACE_LEFT][index + 1][2 - i] = this.cubeStickers[FACE_TOP][i][index + 1];
+						this.cubeStickers[FACE_TOP][i][index + 1] = swap;
+					}
+					--amount;
+				}
+				while (amount < 0) {
+					for (int i = 0; i < 3; ++i) {
+						swap = this.cubeStickers[FACE_RIGHT][1 - index][i];
+						this.cubeStickers[FACE_RIGHT][1 - index][i] = this.cubeStickers[FACE_TOP][i][index + 1];
+						this.cubeStickers[FACE_TOP][i][index + 1] = this.cubeStickers[FACE_LEFT][index + 1][2 - i];
+						this.cubeStickers[FACE_LEFT][index + 1][2 - i] = this.cubeStickers[FACE_BOTTOM][2 - i][1 - index];
+						this.cubeStickers[FACE_BOTTOM][2 - i][1 - index] = swap;
 					}
 					++amount;
 				}
@@ -639,8 +659,6 @@ public final class GameScreen extends Canvas implements Runnable {
 							}
 						}
 					}
-					
-					//stickerColour = this.stickerPalette[1 + stickerY];
 					
 					queueSticker(this.quadVerticesTransformed, stickerColour);
 				}
