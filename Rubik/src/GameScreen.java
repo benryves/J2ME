@@ -229,6 +229,32 @@ public final class GameScreen extends Canvas implements Runnable {
 					break;
 			}
 		}
+		// Now move the edge stickers
+		int swap;
+		switch (axis) {
+			case 1: // Y
+				while (amount > 0) {
+					for (int i = 0; i < 3; ++i) {
+						swap = this.cubeStickers[FACE_FRONT][i][index + 1];
+						this.cubeStickers[FACE_FRONT][i][index + 1] = this.cubeStickers[FACE_LEFT][i][index + 1];
+						this.cubeStickers[FACE_LEFT][i][index + 1] = this.cubeStickers[FACE_BACK][i][index + 1];
+						this.cubeStickers[FACE_BACK][i][index + 1] = this.cubeStickers[FACE_RIGHT][i][index + 1];
+						this.cubeStickers[FACE_RIGHT][i][index + 1] = swap;
+					}
+					--amount;
+				}
+				while (amount < 0) {
+					for (int i = 0; i < 3; ++i) {
+						swap = this.cubeStickers[FACE_FRONT][i][index + 1];
+						this.cubeStickers[FACE_FRONT][i][index + 1] = this.cubeStickers[FACE_RIGHT][i][index + 1];
+						this.cubeStickers[FACE_RIGHT][i][index + 1] = this.cubeStickers[FACE_BACK][i][index + 1];
+						this.cubeStickers[FACE_BACK][i][index + 1] = this.cubeStickers[FACE_LEFT][i][index + 1];
+						this.cubeStickers[FACE_LEFT][i][index + 1] = swap;
+					}
+					++amount;
+				}
+				break;
+		}
 	}
 	
 	void rotatePoleH(int direction) {
@@ -368,7 +394,7 @@ public final class GameScreen extends Canvas implements Runnable {
 						this.selectedStickerX = 0;
 						this.selectedStickerY = 0;
 					} else {
-						// Select the sticke closest to the screen
+						// Select the sticker closest to the screen
 						this.selectedStickerX = -sin(this.rotateY);
 						this.selectedStickerY = -cos(this.rotateY);
 					}
