@@ -134,6 +134,15 @@ class GameScreen extends Canvas {
 
 				// Make crate drift away downwards
 				if (moveZ>0 && crateWorld[moveX][moveY][moveZ-1]==0) {
+					
+					// Temporarily move us into the final position
+					blockX += blockXTest;
+					blockY += blockYTest;
+					if (crateWorld[blockX][blockY][blockZ] == 0) {
+						crateWorld[blockX][blockY][blockZ] = 2;
+					}
+					
+					// Animate dropping the block
 					do {
 						crateWorld[moveX][moveY][moveZ]=0;
 						moveZ--;
@@ -142,8 +151,20 @@ class GameScreen extends Canvas {
 						if (moveZ==0) {
 							crateWorld[moveX][moveY][moveZ]=0;	// Destroy block that has fallen off the world
 							break;
+						} else {
+							serviceRepaints();
+							try {
+								Thread.sleep(50L);
+							} catch (InterruptedException interruptedException) { }
 						}
 					} while (moveZ>0 && crateWorld[moveX][moveY][moveZ-1]==0);
+					
+					// Remove us from the world again
+					if (crateWorld[blockX][blockY][blockZ] == 2) {
+						crateWorld[blockX][blockY][blockZ] = 0;
+					}
+					blockX -= blockXTest;
+					blockY -= blockYTest;
 				}
 			}
 		}
