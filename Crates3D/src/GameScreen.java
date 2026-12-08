@@ -248,16 +248,16 @@ class GameScreen extends Canvas {
 						if (oldZTest>1) {
 							if (crateWorld[oldXTest][oldYTest][oldZTest-2]!=0) {
 								canMove = 1;
-								shiftZ = 4;
+								shiftZ = 4; // Fall down
 							}
 						}
 					}
 				} else {
 					canMove=1;
 				}
-			} else if (crateWorld[oldXTest][oldYTest][oldZTest+1]==0 && !isMover) {
+			} else if (crateWorld[oldX][oldY][oldZTest+1]==0 && crateWorld[oldXTest][oldYTest][oldZTest+1]==0 && !isMover) {
 				canMove = 1;
-				shiftZ = 2;
+				shiftZ = 2; // Move up
 			}
 
 		}
