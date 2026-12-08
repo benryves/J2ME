@@ -128,7 +128,7 @@ public class Startup extends MIDlet implements CommandListener {
 
 		if (c==newGame) {
 			levelNumber = 0;
-			GameScreen.unpackLevel(crateLevels[levelNumber]);
+			canvas.unpackLevel(crateLevels[levelNumber]);
 			display.setCurrent(canvas);
 		} else if (c==resumeGame) {
 			display.setCurrent(canvas);
@@ -148,7 +148,7 @@ public class Startup extends MIDlet implements CommandListener {
 			lvlGroup.getSelectedIndex();
 			levelNumber = lvlGroup.getSelectedIndex();
 			if (levelNumber!=prevLevel) {
-				GameScreen.unpackLevel(crateLevels[levelNumber]);
+				canvas.unpackLevel(crateLevels[levelNumber]);
 			}
 			display.setCurrent(canvas);
 		} else if (c==toggleSize) {
@@ -156,14 +156,14 @@ public class Startup extends MIDlet implements CommandListener {
 			GameScreen.loadImages(useLarge);
 			canvas.repaint();		
 		} else if (c==resetLevel) {
-			GameScreen.unpackLevel(crateLevels[levelNumber]);
+			canvas.unpackLevel(crateLevels[levelNumber]);
 			canvas.repaint();
 		} else if (c==List.SELECT_COMMAND) {
 			Alert alert = new Alert("Well Done", "Well Done!\nYou have completed the level!", null, AlertType.INFO);
 			display.setCurrent(alert);
 			levelNumber++;
 			levelNumber = levelNumber&15;
-			GameScreen.unpackLevel(crateLevels[levelNumber]);
+			canvas.unpackLevel(crateLevels[levelNumber]);
 			display.setCurrent(canvas);
 		} else if (c==helpKeys) {
 			Form help = new Form("Help");

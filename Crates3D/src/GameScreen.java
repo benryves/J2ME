@@ -312,7 +312,7 @@ class GameScreen extends Canvas {
 		}
 	}
 
-	static void unpackLevel(short[] levelToUnpack) {
+	void unpackLevel(short[] levelToUnpack) {
 		int[] bitMasks = {1,2,4,8,16,32,64,128};
 
 		int currentLevelBlock = 0;
@@ -382,6 +382,7 @@ class GameScreen extends Canvas {
         
 		crateWorld[blockX][blockY][blockZ] = 2;
 		crateWorld[endX][endY][endZ] = 2;
+		viewAngle = 0;
 	}
 
 }
