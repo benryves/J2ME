@@ -510,23 +510,6 @@ public final class GameScreen extends Canvas implements Runnable {
 		return sin(angle + 64);
 	}
 	
-	protected final void queueQuad(int x0, int y0, int x1, int y1, int x2, int y2, int x3, int y3, int depth, int colour) {
-		if ((x1 - x0) * (y2 - y0) - (y1 - y0) * (x2 - x0) > 0) {
-			this.quadList[this.quadListIndex][0] = x0;
-			this.quadList[this.quadListIndex][1] = y0;
-			this.quadList[this.quadListIndex][2] = x1;
-			this.quadList[this.quadListIndex][3] = y1;
-			this.quadList[this.quadListIndex][4] = x2;
-			this.quadList[this.quadListIndex][5] = y2;
-			this.quadList[this.quadListIndex][6] = x3;
-			this.quadList[this.quadListIndex][7] = y3;
-			this.quadList[this.quadListIndex][8] = colour;
-			this.zBuffer[this.quadListIndex][0] = this.quadListIndex;
-			this.zBuffer[this.quadListIndex][1] = depth;
-			this.quadListIndex++;
-		}
-	}
-	
 	void quicksort (int[][] a, int lo, int hi) {
 		int i=lo, j=hi, h;
 		int x=a[(lo+hi)/2][1];
@@ -543,19 +526,6 @@ public final class GameScreen extends Canvas implements Runnable {
 
 		if (lo<j) quicksort(a, lo, j);
 		if (i<hi) quicksort(a, i, hi);
-	}
-	
-	protected final void projectAndQueueQuad(long[][] vertices, int colour) {
-		int depth = 0;
-		if (vertices[0][2] > 0 && vertices[1][2] > 0 && vertices[2][2] > 0 && vertices[3][2] > 0) {
-			for (int i = 0; i < 4; i++) {
-				long z = vertices[i][2] * 256L;
-				vertices[i][0] = this.scrXCentre + vertices[i][0] * this.viewportSize / z;
-				vertices[i][1] = this.scrYCentre + vertices[i][1] * this.viewportSize / z;
-				depth += (int)vertices[i][2];
-			}
-			queueQuad((int)vertices[0][0], (int)vertices[0][1], (int)vertices[1][0], (int)vertices[1][1], (int)vertices[2][0], (int)vertices[2][1], (int)vertices[3][0], (int)vertices[3][1], depth, colour);
-		}
 	}
 	
 	protected final void paint(Graphics paramGraphics) {
@@ -678,7 +648,42 @@ public final class GameScreen extends Canvas implements Runnable {
 						}
 					}
 					
-					projectAndQueueQuad(this.quadVerticesTransformed, stickerColour);
+					// Project to the screen and enqueue the quad
+					if (quadVerticesTransformed[0][2] > 0 && quadVerticesTransformed[1][2] > 0 && quadVerticesTransformed[2][2] > 0 && quadVerticesTransformed[3][2] > 0) {
+						
+						int depth = 0;
+						for (int i = 0; i < 4; i++) {
+							long projectZ = quadVerticesTransformed[i][2] * 256L;
+							quadVerticesTransformed[i][0] = this.scrXCentre + quadVerticesTransformed[i][0] * this.viewportSize / projectZ;
+							quadVerticesTransformed[i][1] = this.scrYCentre + quadVerticesTransformed[i][1] * this.viewportSize / projectZ;
+							depth += (int)quadVerticesTransformed[i][2];
+						}
+						
+						int x0 = (int)quadVerticesTransformed[0][0];
+						int y0 = (int)quadVerticesTransformed[0][1];
+						int x1 = (int)quadVerticesTransformed[1][0];
+						int y1 = (int)quadVerticesTransformed[1][1];
+						int x2 = (int)quadVerticesTransformed[2][0];
+						int y2 = (int)quadVerticesTransformed[2][1];
+						int x3 = (int)quadVerticesTransformed[3][0];
+						int y3 = (int)quadVerticesTransformed[3][1];
+						
+						// Store in the queue if the quad is front-facing
+						if ((x1 - x0) * (y2 - y0) - (y1 - y0) * (x2 - x0) > 0) {
+							this.quadList[this.quadListIndex][0] = x0;
+							this.quadList[this.quadListIndex][1] = y0;
+							this.quadList[this.quadListIndex][2] = x1;
+							this.quadList[this.quadListIndex][3] = y1;
+							this.quadList[this.quadListIndex][4] = x2;
+							this.quadList[this.quadListIndex][5] = y2;
+							this.quadList[this.quadListIndex][6] = x3;
+							this.quadList[this.quadListIndex][7] = y3;
+							this.quadList[this.quadListIndex][8] = stickerColour;
+							this.zBuffer[this.quadListIndex][0] = this.quadListIndex;
+							this.zBuffer[this.quadListIndex][1] = depth;
+							this.quadListIndex++;
+						}
+					}
 				}
 			}
 		}
@@ -890,9 +895,7 @@ public final class GameScreen extends Canvas implements Runnable {
 	}
 	
 	protected final void drawQuad(Graphics g, int x0, int y0, int x1, int y1, int x2, int y2, int x3, int y3) {
-		
 		drawTriangle(g, x0, y0, x1, y1, x2, y2);
 		drawTriangle(g, x2, y2, x3, y3, x0, y0);
-		
 	}
 }
