@@ -92,16 +92,14 @@ public final class GameScreen extends Canvas implements Runnable {
 	
 	int[] stickerPalette = new int[] { 0xFFFFFF, 0x000099, 0x009900, 0xFFFF66, 0xFF6633, 0xCC0000 };
 	
-	int maxTriangleCount = 256;
+	int maxQuadCount = 64;
 	
-	int[][] zBuffer = new int[this.maxTriangleCount][2];
-	int[][] triangleList = new int[this.maxTriangleCount][7];	
-	int triangleListIndex = 0;
+	int[][] zBuffer = new int[this.maxQuadCount][2];
+	int[][] quadList = new int[this.maxQuadCount][9];
+	int quadListIndex = 0;
 	
 	long[][] quadVertices = new long[4][3];
 	long[][] quadVerticesTransformed = new long[4][3];
-	
-	long[][] triangleVertices = new long[3][3];
 	
 	public GameScreen() {
 		if (this.scrWidth < this.scrHeight) {
@@ -512,35 +510,20 @@ public final class GameScreen extends Canvas implements Runnable {
 		return sin(angle + 64);
 	}
 	
-	final void queueSticker(long[][] vertices, int colour) {
-		int v, a;
-		for (v = 0; v < 3; v++) {
-			for (a = 0; a < 3; a++) {
-				this.triangleVertices[v][a] = vertices[v][a];
-			}
-		}
-		projectAndQueueTriangle(this.triangleVertices, colour);
-		
-		for (v = 0; v < 3; v++) {
-			for (a = 0; a < 3; a++) {
-				this.triangleVertices[v][a] = vertices[(v + 2) & 3][a];
-			}
-		}
-		projectAndQueueTriangle(this.triangleVertices, colour);
-	}
-	
-	protected final void queueTriangle(int x0, int y0, int x1, int y1, int x2, int y2, int depth, int colour) {
+	protected final void queueQuad(int x0, int y0, int x1, int y1, int x2, int y2, int x3, int y3, int depth, int colour) {
 		if ((x1 - x0) * (y2 - y0) - (y1 - y0) * (x2 - x0) > 0) {
-			this.triangleList[this.triangleListIndex][0] = x0;
-			this.triangleList[this.triangleListIndex][1] = y0;
-			this.triangleList[this.triangleListIndex][2] = x1;
-			this.triangleList[this.triangleListIndex][3] = y1;
-			this.triangleList[this.triangleListIndex][4] = x2;
-			this.triangleList[this.triangleListIndex][5] = y2;
-			this.triangleList[this.triangleListIndex][6] = colour;
-			this.zBuffer[this.triangleListIndex][0] = this.triangleListIndex;
-			this.zBuffer[this.triangleListIndex][1] = depth;
-			this.triangleListIndex++;
+			this.quadList[this.quadListIndex][0] = x0;
+			this.quadList[this.quadListIndex][1] = y0;
+			this.quadList[this.quadListIndex][2] = x1;
+			this.quadList[this.quadListIndex][3] = y1;
+			this.quadList[this.quadListIndex][4] = x2;
+			this.quadList[this.quadListIndex][5] = y2;
+			this.quadList[this.quadListIndex][6] = x3;
+			this.quadList[this.quadListIndex][7] = y3;
+			this.quadList[this.quadListIndex][8] = colour;
+			this.zBuffer[this.quadListIndex][0] = this.quadListIndex;
+			this.zBuffer[this.quadListIndex][1] = depth;
+			this.quadListIndex++;
 		}
 	}
 	
@@ -562,16 +545,16 @@ public final class GameScreen extends Canvas implements Runnable {
 		if (i<hi) quicksort(a, i, hi);
 	}
 	
-	protected final void projectAndQueueTriangle(long[][] vertices, int colour) {
+	protected final void projectAndQueueQuad(long[][] vertices, int colour) {
 		int depth = 0;
-		if (vertices[0][2] > 0 && vertices[1][2] > 0 && vertices[2][2] > 0) {
-			for (int i = 0; i < 3; i++) {
+		if (vertices[0][2] > 0 && vertices[1][2] > 0 && vertices[2][2] > 0 && vertices[3][2] > 0) {
+			for (int i = 0; i < 4; i++) {
 				long z = vertices[i][2] * 256L;
 				vertices[i][0] = this.scrXCentre + vertices[i][0] * this.viewportSize / z;
 				vertices[i][1] = this.scrYCentre + vertices[i][1] * this.viewportSize / z;
 				depth += (int)vertices[i][2];
 			}
-			queueTriangle((int)vertices[0][0], (int)vertices[0][1], (int)vertices[1][0], (int)vertices[1][1], (int)vertices[2][0], (int)vertices[2][1], depth, colour);
+			queueQuad((int)vertices[0][0], (int)vertices[0][1], (int)vertices[1][0], (int)vertices[1][1], (int)vertices[2][0], (int)vertices[2][1], (int)vertices[3][0], (int)vertices[3][1], depth, colour);
 		}
 	}
 	
@@ -579,7 +562,7 @@ public final class GameScreen extends Canvas implements Runnable {
 		Graphics graphics = paramGraphics;
 		(paramGraphics = this.buffer).setColor(0);
 		paramGraphics.fillRect(0, 0, this.scrWidth, this.scrHeight);
-		this.triangleListIndex = 0;
+		this.quadListIndex = 0;
 		
 		// Build the base cube rotation matrix
 		buildMatrixRX(this.rotateX, this.rotateXMatrix);
@@ -695,18 +678,18 @@ public final class GameScreen extends Canvas implements Runnable {
 						}
 					}
 					
-					queueSticker(this.quadVerticesTransformed, stickerColour);
+					projectAndQueueQuad(this.quadVerticesTransformed, stickerColour);
 				}
 			}
 		}
 
-		if (this.triangleListIndex > 0) {
-			quicksort(this.zBuffer, 0, this.triangleListIndex - 1);
+		if (this.quadListIndex > 0) {
+			quicksort(this.zBuffer, 0, this.quadListIndex - 1);
 			
-			for (int i = triangleListIndex - 1; i >= 0; --i) {
+			for (int i = quadListIndex - 1; i >= 0; --i) {
 				int j = this.zBuffer[i][0];
-				paramGraphics.setColor(this.triangleList[j][6]);
-				drawTriangle(paramGraphics, this.triangleList[j][0], this.triangleList[j][1], this.triangleList[j][2], this.triangleList[j][3], this.triangleList[j][4], this.triangleList[j][5]);
+				paramGraphics.setColor(this.quadList[j][8]);
+				drawQuad(paramGraphics, this.quadList[j][0], this.quadList[j][1], this.quadList[j][2], this.quadList[j][3], this.quadList[j][4], this.quadList[j][5], this.quadList[j][6], this.quadList[j][7]);
 			}
 		}
 		graphics.drawImage(this.bufferImage, 0, 0, 20);
@@ -904,5 +887,12 @@ public final class GameScreen extends Canvas implements Runnable {
 				}
 			}
 		}
+	}
+	
+	protected final void drawQuad(Graphics g, int x0, int y0, int x1, int y1, int x2, int y2, int x3, int y3) {
+		
+		drawTriangle(g, x0, y0, x1, y1, x2, y2);
+		drawTriangle(g, x2, y2, x3, y3, x0, y0);
+		
 	}
 }
