@@ -140,6 +140,7 @@ public class Startup extends MIDlet implements CommandListener {
 			display.setCurrent(title);
 		} else if (c==selectLevel) {
 			prevLevel = levelNumber;
+			lvlGroup.setSelectedIndex(levelNumber, true);
 			display.setCurrent(levelSelect);
 		} else if (c==chooseNewLevel) {
 			lvlGroup.getSelectedIndex();
