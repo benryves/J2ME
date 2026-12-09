@@ -155,12 +155,11 @@ public class Startup extends MIDlet implements CommandListener {
 			canvas.unpackLevel(crateLevels[levelNumber]);
 			canvas.repaint();
 		} else if (c==List.SELECT_COMMAND) {
-			Alert alert = new Alert("Well Done", "Well Done!\nYou have completed the level!", null, AlertType.INFO);
-			display.setCurrent(alert);
+			Alert alert = new Alert("Well Done", "Level " + (levelNumber + 1) + " completed!", null, AlertType.INFO);
+			display.setCurrent(alert, canvas);
 			levelNumber++;
 			levelNumber = levelNumber&15;
 			canvas.unpackLevel(crateLevels[levelNumber]);
-			display.setCurrent(canvas);
 		} else if (c==helpKeys) {
 			Form help = new Form("Help");
 			help.append("The aim of the game is to try and get your crate from one end of the course to sit on top of the crate at the other end.\nYou can move around with the up, down, left and right keys. You can only move up and down one crate at a time.\nBy holding the fire key and moving towards another crate you can push crates around the level. Crates will only move if they are on top of something else. Use the a and b keys to rotate the view.\nOn a cellphone, the movement keys are usually 2,4,6 and 8 and the a and b keys are either 1 and 3 or 7 and 9. Fire is typically 5. Just have a look around and see what the keys do!");

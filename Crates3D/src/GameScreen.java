@@ -187,15 +187,16 @@ class GameScreen extends Canvas {
 		}
 
 		crateWorld[blockX][blockY][blockZ] = 2;
-
-		if (blockX==endX && blockY==endY && blockZ==(endZ+1)) {
-			serviceRepaints();
-			listener.commandAction(List.SELECT_COMMAND, this);
-		}
 		
 		repaint();
 		
-
+		if (blockX==endX && blockY==endY && blockZ==(endZ+1)) {
+			serviceRepaints();
+			try {
+				Thread.sleep(500L);
+			} catch (InterruptedException interruptedException) { }
+			listener.commandAction(List.SELECT_COMMAND, this);
+		}
 	}
 
 
