@@ -1,6 +1,7 @@
 # Laser Mayhem
 
-A conversion of the classic shareware puzzle game Laserstrike with the levels from badga's TI-83 version.
+A conversion of [_LaserStrike_ by Kevin Ng](https://www.lavasurfer.com/kevin-ng/games.html#laser)
+with the levels from [Badja's TI-83 version](https://www.ticalc.org/archives/files/fileinfo/63/6390.html).
 
 The aim of the game is to shoot the yellow iris twice - once to open it, once to complete the level.
 
@@ -9,7 +10,7 @@ The aim of the game is to shoot the yellow iris twice - once to open it, once to
 Move around the game grid with the direction keys.
 Press fire when hovering over a laser tank or button to use it.
 
-The following block descriptions come from the readme for badja's TI-83 game.
+The following block descriptions come from the readme for [Badja's TI-83 game](https://www.ticalc.org/archives/files/fileinfo/63/6389.html).
 
 * **Iris**
     Shoot this twice to complete the level.
@@ -41,12 +42,3 @@ The following block descriptions come from the readme for badja's TI-83 game.
 * **Rotating Gate**
     When fired through the gap, these will rotate 90 degrees.
     When hit on the side, the laser will be blocked.
-
-## Bugs
-
-Two mirrors can be shot together to form a single movable block.
-
-Due to a bug in the game, this is not always possible and the two mirrors will not move together.
-This renders at least one level unbeatable.
-
-I no longer have the source so cannot easily fix this bug.

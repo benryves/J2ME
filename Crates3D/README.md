@@ -1,6 +1,6 @@
 # Crates 3D
 
-A puzzle game for J2ME phones based on badga's TI-83 game of the same name.
+A puzzle game for J2ME phones based on [Badja's TI-83 game of the same name](https://www.ticalc.org/archives/files/fileinfo/192/19267.html).
 This should run on just about any handset supporting J2ME applications.
 
 The idea is to navigate from one end of the course to the other - from one green block to the other.
@@ -11,12 +11,12 @@ You can also rotate the view in 90° increments.
 
 The aim of the game is to try and get your crate from one end of the course to sit on top of the crate at the other end.
 
-You can move around with the up, down, left and right keys. You can only move up and down one crate at a time.
+You can move around with the `Up`, `Down`, `Left` and `Right` keys. You can only move up and down one crate at a time.
 
-By holding the fire key and moving towards another crate you can push crates around the level.
+By holding the `Fire` key and moving towards another crate you can push crates around the level.
 Crates will only move if they are on top of something else.
-Use the a and b keys to rotate the view.
+Use the `A` and `B` keys to rotate the view.
 
-On a cellphone, the movement keys are usually 2,4,6 and 8 and the a and b keys are either 1 and 3 or 7 and 9.
-Fire is typically 5.
+On a phone, the movement keys are usually `2`, `4`, `6` and `8` and the `A` and `B` keys are either `1` and `3` or `7` and `9`.
+Fire is typically `5`.
 Just have a look around and see what the keys do!
