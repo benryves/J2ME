@@ -58,14 +58,14 @@ class GameScreen extends Canvas {
 		scrHeight = this.getHeight();
 		scrXCentre = scrWidth/2;
 		scrYCentre = scrHeight/2;
-		loadImages(true);
+		loadImages((scrXCentre + scrYCentre) > 100);
 
 	}
 
-    public void setCommandListener(CommandListener l) {
+	public void setCommandListener(CommandListener l) {
 		super.setCommandListener(l);
-        listener = l;
-    }
+		listener = l;
+	}
 
 	static void loadImages(boolean large) {
 		useLargeImages = large;
@@ -86,6 +86,10 @@ class GameScreen extends Canvas {
 
 		} catch (java.io.IOException ex) { }
 
+	}
+	
+	static void toggleImageSize() {
+		loadImages(!useLargeImages);
 	}
 
 	protected void keyPressed(int keyCode) {
@@ -306,13 +310,13 @@ class GameScreen extends Canvas {
 						int oY = blockY - y;
 						int oZ = blockZ - z;
 						int realX, realY;
-
+						
 						if (useLargeImages) {
-							realX = -oY*6 + oX*6 + scrXCentre;
-							realY = oX*3 + oY*3 + oZ*7 + scrYCentre;
+							realX = scrXCentre + oX * 6 + oY * -6;
+							realY = scrYCentre + oX * 3 + oY * 3 + oZ * 7;
 						} else {
-							realX = -oY*4 + oX*4 + scrXCentre;
-							realY = oX*2 + oY*2 + oZ*4 + scrYCentre;
+							realX = scrXCentre + oX * 4 + oY * -4;
+							realY = scrYCentre + oX * 2 + oY * 2 + oZ * 4;
 						}
 					
 						if (realX>-6 && realX<scrWidth+6 && realY>-6 && realY<scrHeight+6) {
@@ -364,23 +368,23 @@ class GameScreen extends Canvas {
 			rB = (levelToUnpack[i]);
 
    			if (rB==0x91) {
-        
-    			i++;	
+		
+				i++;	
 				short b = levelToUnpack[i];
-    			i++;
-    			short l = levelToUnpack[i];
-        		for (short j=1; j<=l; j++) {
+				i++;
+				short l = levelToUnpack[i];
+				for (short j=1; j<=l; j++) {
 					uncompressed[p] = b;
 					p++;
 				}
 
-        			i++;
+					i++;
 			} else {
 				uncompressed[p] = rB;
 				p++;
 				i++;
 			}
-    
+	
 		} while (p <= 767);
 
 		int o = 0;
@@ -396,11 +400,11 @@ class GameScreen extends Canvas {
 					} else {
 						crateWorld[x][y][z] = 0;
 					}
-                		}
-	                	o++;
+						}
+						o++;
 			}
-        	}
-        
+			}
+		
 		crateWorld[blockX][blockY][blockZ] = 2;
 		crateWorld[endX][endY][endZ] = 2;
 		viewAngle = 0;

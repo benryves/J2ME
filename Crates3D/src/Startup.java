@@ -46,9 +46,6 @@ public class Startup extends MIDlet implements CommandListener {
 
 	Command helpKeys = new Command("Help",Command.ITEM,1);
 
-	boolean useLarge = true;	
-
-
 	Form levelSelect = new Form("Level");
 	String LevelCaptions[] = new String[]
 		{
@@ -152,8 +149,7 @@ public class Startup extends MIDlet implements CommandListener {
 			}
 			display.setCurrent(canvas);
 		} else if (c==toggleSize) {
-			useLarge = !useLarge;
-			GameScreen.loadImages(useLarge);
+			GameScreen.toggleImageSize();
 			canvas.repaint();		
 		} else if (c==resetLevel) {
 			canvas.unpackLevel(crateLevels[levelNumber]);
