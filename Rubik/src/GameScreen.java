@@ -108,7 +108,7 @@ public final class GameScreen extends Canvas implements Runnable {
 			this.viewportSize = this.scrWidth * 256;
 		} else {
 			this.viewportSize = this.scrHeight * 256;
-		} 
+		}
 		
 		this.bufferImage = Image.createImage(this.scrWidth, this.scrHeight);
 		this.buffer = this.bufferImage.getGraphics();
@@ -119,7 +119,7 @@ public final class GameScreen extends Canvas implements Runnable {
 			this.trigTable[angle + 64] = this.trigTableQuarter[63 - angle];
 			this.trigTable[angle + 128] = -this.trigTableQuarter[angle];
 			this.trigTable[angle + 192] = -this.trigTableQuarter[63 - angle];
-		} 
+		}
 		
 		// Turn face axes into cube locations for quick lookup later
 		for (int faceIndex = 0; faceIndex < 6; ++faceIndex) {
@@ -160,7 +160,7 @@ public final class GameScreen extends Canvas implements Runnable {
 			try {
 				Thread.sleep(1L);
 			} catch (InterruptedException interruptedException) {}
-		} 
+		}
 	}
 	
 	void rotateFaceStickers(int face, int amount) {
@@ -516,16 +516,16 @@ public final class GameScreen extends Canvas implements Runnable {
 		int v, a;
 		for (v = 0; v < 3; v++) {
 			for (a = 0; a < 3; a++) {
-				this.triangleVertices[v][a] = vertices[v][a]; 
+				this.triangleVertices[v][a] = vertices[v][a];
 			}
-		} 
+		}
 		projectAndQueueTriangle(this.triangleVertices, colour);
 		
 		for (v = 0; v < 3; v++) {
 			for (a = 0; a < 3; a++) {
-				this.triangleVertices[v][a] = vertices[(v + 2) & 3][a]; 
+				this.triangleVertices[v][a] = vertices[(v + 2) & 3][a];
 			}
-		} 
+		}
 		projectAndQueueTriangle(this.triangleVertices, colour);
 	}
 	
@@ -548,7 +548,7 @@ public final class GameScreen extends Canvas implements Runnable {
 		int i=lo, j=hi, h;
 		int x=a[(lo+hi)/2][1];
 		do {
-			while (a[i][1]<x) i++; 
+			while (a[i][1]<x) i++;
 			while (a[j][1]>x) j--;
 			if (i<=j) {
 				for (int s=0; s<2; s++) {
@@ -570,9 +570,9 @@ public final class GameScreen extends Canvas implements Runnable {
 				vertices[i][0] = this.scrXCentre + vertices[i][0] * this.viewportSize / z;
 				vertices[i][1] = this.scrYCentre + vertices[i][1] * this.viewportSize / z;
 				depth += (int)vertices[i][2];
-			} 
+			}
 			queueTriangle((int)vertices[0][0], (int)vertices[0][1], (int)vertices[1][0], (int)vertices[1][1], (int)vertices[2][0], (int)vertices[2][1], depth, colour);
-		} 
+		}
 	}
 	
 	protected final void paint(Graphics paramGraphics) {
@@ -707,14 +707,14 @@ public final class GameScreen extends Canvas implements Runnable {
 				int j = this.zBuffer[i][0];
 				paramGraphics.setColor(this.triangleList[j][6]);
 				drawTriangle(paramGraphics, this.triangleList[j][0], this.triangleList[j][1], this.triangleList[j][2], this.triangleList[j][3], this.triangleList[j][4], this.triangleList[j][5]);
-			} 
+			}
 		}
 		graphics.drawImage(this.bufferImage, 0, 0, 20);
 	}
 	
 	final void transformVertex(long[] vertexIn, long[] vertexOut, long[][] matrix) {
 		for (int b = 0; b < 3; b++) {
-			vertexOut[b] = (vertexIn[0] * matrix[0][b] + vertexIn[1] * matrix[1][b] + vertexIn[2] * matrix[2][b]) / 256L; 
+			vertexOut[b] = (vertexIn[0] * matrix[0][b] + vertexIn[1] * matrix[1][b] + vertexIn[2] * matrix[2][b]) / 256L;
 		}
 	}
 	
@@ -783,7 +783,7 @@ public final class GameScreen extends Canvas implements Runnable {
 	final void multiplyMatrix(long[][] matrixA, long[][] matrixB, long[][] matrixOut) {
 		for (int b = 0; b < 3; b++) {
 			for (int b1 = 0; b1 < 3; b1++) {
-				matrixOut[b][b1] = (matrixA[b][0] * matrixB[0][b1] + matrixA[b][1] * matrixB[1][b1] + matrixA[b][2] * matrixB[2][b1]) / 256L; 
+				matrixOut[b][b1] = (matrixA[b][0] * matrixB[0][b1] + matrixA[b][1] * matrixB[1][b1] + matrixA[b][2] * matrixB[2][b1]) / 256L;
 			}
 		}
 	}
@@ -826,7 +826,7 @@ public final class GameScreen extends Canvas implements Runnable {
 			} else if (gameAction == Canvas.GAME_B) {
 				rotateSelectedStickerR(-1);
 			}
-		} 
+		}
 	}
 	
 	protected final void keyReleased(int keyCode) {
@@ -836,77 +836,73 @@ public final class GameScreen extends Canvas implements Runnable {
 		} else if (gameAction == Canvas.LEFT || gameAction == Canvas.RIGHT) {
 			this.rotateDY = 0;
 		} else if (gameAction == Canvas.FIRE) {
-			this.fireHeld = false; 
-		} 
+			this.fireHeld = false;
+		}
 	}
 	
-	protected final void drawTriangle(Graphics paramGraphics, int paramInt1, int paramInt2, int paramInt3, int paramInt4, int paramInt5, int paramInt6) {
-		paramGraphics.drawLine(paramInt1, paramInt2, paramInt3, paramInt4);
-		paramGraphics.drawLine(paramInt1, paramInt2, paramInt5, paramInt6);
-		paramGraphics.drawLine(paramInt5, paramInt6, paramInt3, paramInt4);
+	protected final void drawTriangle(Graphics g, int x0, int y0, int x1, int y1, int x2, int y2) {
+		
+		g.drawLine(x0, y0, x1, y1);
+		g.drawLine(x0, y0, x2, y2);
+		g.drawLine(x2, y2, x1, y1);
 		
 		if (this.fillTriangles) {
-			if (paramInt6 < paramInt4) {
-				int n = paramInt3;
-				paramInt3 = paramInt5;
-				paramInt5 = n;
-				n = paramInt4;
-				paramInt4 = paramInt6;
-				paramInt6 = n;
-			} 
-			if (paramInt6 < paramInt2) {
-				int n = paramInt1;
-				paramInt1 = paramInt5;
-				paramInt5 = n;
-				n = paramInt2;
-				paramInt2 = paramInt6;
-				paramInt6 = n;
-			} 
-			if (paramInt4 < paramInt2) {
-				int n = paramInt1;
-				paramInt1 = paramInt3;
-				paramInt3 = n;
-				n = paramInt2;
-				paramInt2 = paramInt4;
-				paramInt4 = n;
-			} 
-			int i = 0;
-			int j = 0;
-			int k = paramInt5 - paramInt1 << 16;
-			int m;
-			if ((m = paramInt6 - paramInt2) != 0)
-				j = k / m; 
-			if (paramInt2 != paramInt4) {
-				int n = paramInt3 - paramInt1 << 16;
-				int i1 = paramInt4 - paramInt2;
-				int i2 = 0;
-				if (i1 != 0)
-					i2 = n / i1; 
-				for (int i3 = paramInt2; i3 < paramInt4; i3++) {
-					i = i3 - paramInt2;
-					if (i3 >= 0 && i3 < this.scrHeight) {
-						int i4 = paramInt1 + (i * i2 >> 16);
-						int i5 = paramInt1 + (i * j >> 16);
-						paramGraphics.drawLine(i4, i3, i5, i3);
-					} 
-				} 
-			} 
-			if (paramInt6 != paramInt4) {
-				int n = paramInt5 - paramInt3 << 16;
-				int i1 = paramInt6 - paramInt4;
-				int i2 = 0;
-				if (i1 != 0)
-					i2 = n / i1; 
-				for (int i3 = paramInt4; i3 < paramInt6; i3++) {
-					int i4 = i3 - paramInt4;
-					i++;
-					if (i3 >= 0 && i3 < this.scrHeight) {
-						int i5 = paramInt3 + (i4 * i2 >> 16);
-						int i6 = paramInt1 + (i * j >> 16);
-						paramGraphics.drawLine(i5, i3, i6, i3);
-					} 
-				} 
-			} 
-		} 
+			
+			int s;
+			if (y2 < y1) {
+				s = x1; x1 = x2; x2 = s;
+				s = y1; y1 = y2; y2 = s;
+			}
+			if (y2 < y0) {
+				s = x0; x0 = x2; x2 = s;
+				s = y0; y0 = y2; y2 = s;
+			}
+			if (y1 < y0) {
+				s = x0; x0 = x1; x1 = s;
+				s = y0; y0 = y1; y1 = s;
+			}
+			
+			if (y2 != y0) {
+			
+				int dx02 = (x2 - x0) << 16;
+				int dy02 = y2 - y0;
+				int m02 = dx02 / dy02;
+				
+				int i02 = 0;
+				if (y1 != y0) {
+					
+					int dx01 = (x1 - x0) << 16;
+					int dy01 = y1 - y0;
+					int m01 = dx01 / dy01;
+					
+					for (int y = y0; y < y1; y++) {
+						if (y >= 0 && y < this.scrHeight) {
+							int s0 = x0 + ((i02 * m01) >> 16);
+							int s1 = x0 + ((i02 * m02) >> 16);
+							g.drawLine(s0, y, s1, y);
+						}
+						i02++;
+					}
+				}
+				
+				int i12 = 0;
+				if (y2 != y1) {
+					
+					int dx12 = (x2 - x1) << 16;
+					int dy12 = y2 - y1;
+					int m12 = dx12 / dy12;
+					
+					for (int y = y1; y < y2; y++) {
+						if (y >= 0 && y < this.scrHeight) {
+							int s0 = x1 + ((i12 * m12) >> 16);
+							int s1 = x0 + ((i02 * m02) >> 16);
+							g.drawLine(s0, y, s1, y);
+						}
+						i02++;
+						i12++;
+					}
+				}
+			}
+		}
 	}
 }
