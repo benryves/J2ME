@@ -90,6 +90,69 @@ class GameScreen extends Canvas {
 	void toggleImageSize() {
 		loadImages(!useLargeImages);
 	}
+	
+	void loadLevel(String name) {
+		
+		// Clear the old level
+		crateWorld = new int[32][32][9];
+		try {
+			InputStream levelData = getClass().getResourceAsStream("/levels/" + name + ".c3d");
+			
+			// Start/end coordinates
+			// For some reason, X and Y are reversed...
+			blockY = levelData.read();
+			blockX = 23 - levelData.read();
+			blockZ = levelData.read();
+			endY = levelData.read();
+			endX = 23 - levelData.read();
+			endZ = levelData.read();
+			
+			// Data is RLE compressed, so decompress into a flat array
+			byte[] uncompressed = new byte[768];
+			for (int p = 0; p < 768; ) {
+				int rB = levelData.read();
+				if (rB==0x91) {
+					// Compressed run
+					byte b = (byte)levelData.read();
+					int l = levelData.read();
+					if (l == 0) l = 256;
+					while (l-- > 0) {
+						uncompressed[p++] = b;
+					}
+				} else {
+					// Plain byte
+					uncompressed[p++] = (byte)rB;
+				}
+			}
+			
+			// Expand the level data bytes into the world array
+			for (int o=0, x=23; x>=0; x--) {
+				for (int y=0; y<=31; y++, o++) {
+					for (int z=0, checkFactor=1; z<=7; z++, checkFactor<<=1) {
+						int levelFactor = uncompressed[o];	
+						if ((checkFactor&levelFactor)!=0) {
+							crateWorld[x][y][z] = 1;
+						} else {
+							crateWorld[x][y][z] = 0;
+						}
+					}
+				}
+			}
+		
+			// Mark the start and end blocks in the world
+			crateWorld[blockX][blockY][blockZ] = 2;
+			crateWorld[endX][endY][endZ] = 2;
+			
+			// Reset the viewing angle
+			viewAngle = 0;
+			
+			levelData.close();	
+		} catch (IOException ex) { }
+	}
+	
+	void loadLevel(int number) {
+		loadLevel("level" + (1 + number));
+	}
 
 	protected void keyPressed(int keyCode) {
 		crateWorld[blockX][blockY][blockZ] = 0;
@@ -336,79 +399,4 @@ class GameScreen extends Canvas {
 			}
 		}
 	}
-
-	void unpackLevel(short[] levelToUnpack) {
-		int[] bitMasks = {1,2,4,8,16,32,64,128};
-
-		int currentLevelBlock = 0;
-		int levelUnpackPointer = 6;
-
-		crateWorld = new int[32][32][9];
-
-		blockX = 23-(int)levelToUnpack[1];
-		blockY = (int)levelToUnpack[0];
-		blockZ = (int)levelToUnpack[2];
-		endX = 23-(int)levelToUnpack[4];
-		endY = (int)levelToUnpack[3];
-		endZ = (int)levelToUnpack[5];
-		
-		int wxp = 0;
-		int wyp = 0;
-		int wzp = 0;
-
-		int[] uncompressed = new int[768];
-	
-		int cp = 0;
-
-		int p = 0;
-		int i = 6;
-		int rB = 0;
-
-		do {
-			rB = (levelToUnpack[i]);
-
-   			if (rB==0x91) {
-		
-				i++;	
-				short b = levelToUnpack[i];
-				i++;
-				short l = levelToUnpack[i];
-				if (l == 0) l = 256;
-				for (short j=1; j<=l; j++) {
-					uncompressed[p] = b;
-					p++;
-				}
-
-					i++;
-			} else {
-				uncompressed[p] = rB;
-				p++;
-				i++;
-			}
-	
-		} while (p <= 767);
-
-		int o = 0;
-		for (int x=23; x>=0; x--) {
-			for (int y=0; y<=31; y++) {
-				for (int z=0; z<=7; z++) {
-					int checkFactor = bitMasks[z];
-					int levelFactor = uncompressed[o];
-
-					
-					if ((checkFactor&levelFactor)!=0) {
-						crateWorld[x][y][z] = 1;
-					} else {
-						crateWorld[x][y][z] = 0;
-					}
-						}
-						o++;
-			}
-			}
-		
-		crateWorld[blockX][blockY][blockZ] = 2;
-		crateWorld[endX][endY][endZ] = 2;
-		viewAngle = 0;
-	}
-
 }

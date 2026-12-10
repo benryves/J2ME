@@ -23,10 +23,6 @@ import java.io.*;
 
 public class Startup extends MIDlet implements CommandListener {
 
-
-
-	short[][] crateLevels = new short[16][771];
-
 	private GameScreen canvas;
 	private TitleScreen title;
 	
@@ -74,24 +70,6 @@ public class Startup extends MIDlet implements CommandListener {
 
 	public Startup() {
 
-
-		int streamPosition;
-		for (int l=1; l<=16; l++) {
-			try {
-				InputStream levelData = getClass().getResourceAsStream("/levels/level"+l+".c3d");
-				int readByte;
-				streamPosition = 0;
-				while ((readByte=levelData.read())!=-1) {
-					crateLevels[l-1][streamPosition]=(short)readByte;
-					streamPosition++;
-				}
-				levelData.close();
-
-	
-			} 
-			catch (IOException ex) { }
-		}
-
 		title = new TitleScreen();
 		title.addCommand(exitCommand);
 		title.addCommand(newGame);
@@ -122,7 +100,7 @@ public class Startup extends MIDlet implements CommandListener {
 
 		if (c==newGame) {
 			levelNumber = 0;
-			canvas.unpackLevel(crateLevels[levelNumber]);
+			canvas.loadLevel(levelNumber);
 			display.setCurrent(canvas);
 		} else if (c==resumeGame) {
 			display.setCurrent(canvas);
@@ -143,21 +121,21 @@ public class Startup extends MIDlet implements CommandListener {
 			lvlGroup.getSelectedIndex();
 			levelNumber = lvlGroup.getSelectedIndex();
 			if (levelNumber!=prevLevel) {
-				canvas.unpackLevel(crateLevels[levelNumber]);
+				canvas.loadLevel(levelNumber);
 			}
 			display.setCurrent(canvas);
 		} else if (c==toggleSize) {
 			canvas.toggleImageSize();
 			canvas.repaint();		
 		} else if (c==resetLevel) {
-			canvas.unpackLevel(crateLevels[levelNumber]);
+			canvas.loadLevel(levelNumber);
 			canvas.repaint();
 		} else if (c==List.SELECT_COMMAND) {
 			Alert alert = new Alert("Well Done", "Level " + (levelNumber + 1) + " completed!", null, AlertType.INFO);
 			display.setCurrent(alert, canvas);
 			levelNumber++;
 			levelNumber = levelNumber&15;
-			canvas.unpackLevel(crateLevels[levelNumber]);
+			canvas.loadLevel(levelNumber);
 		} else if (c==helpKeys) {
 			Form help = new Form("Help");
 			help.append("The aim of the game is to try and get your crate from one end of the course to sit on top of the crate at the other end.\nYou can move around with the UP, DOWN, LEFT and RIGHT keys. You can only move up and down one crate at a time.\nBy holding the FIRE key and moving towards another crate you can push crates around the level. Crates will only move if they are on top of something else. Use the A and B keys to rotate the view.\nOn a phone, the movement keys are usually 2, 4, 6 and 8 and the A and B keys are either 1 and 3 or 7 and 9. Fire is typically 5. Just have a look around and see what the keys do!");
