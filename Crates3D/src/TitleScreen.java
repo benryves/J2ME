@@ -3,7 +3,7 @@
  * -------------------------------------------------
  * A J2ME game for MIDP1 Devices.
  * (c) Benjamin Ryves 2004 for Greenfire Productions
- * Based on an original game by Badga.
+ * Based on an original game by Badja.
  * -------------------------------------------------
  */
 
