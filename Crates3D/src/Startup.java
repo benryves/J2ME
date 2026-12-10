@@ -81,9 +81,6 @@ public class Startup extends MIDlet implements CommandListener {
 				InputStream levelData = getClass().getResourceAsStream("/levels/level"+l+".c3d");
 				int readByte;
 				streamPosition = 0;
-				for (int i=0;i<=3;i++) {
-					levelData.read();
-				}
 				while ((readByte=levelData.read())!=-1) {
 					crateLevels[l-1][streamPosition]=(short)readByte;
 					streamPosition++;
