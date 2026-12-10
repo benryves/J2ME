@@ -190,7 +190,7 @@ class GameScreen extends Canvas {
 		}
 
 
-		if (heldPush && blockExists(blockX+blockXTest,blockY+blockYTest,blockZ)) {
+		if (heldPush && pushableBlockExists(blockX+blockXTest,blockY+blockYTest,blockZ)) {
 			int moveStatus = canBeMoved(blockX+blockXTest,blockY+blockYTest,blockZ,blockXTest,blockYTest,true);
 			if ((moveStatus&1)!=0) {
 				int moveX;
@@ -281,9 +281,9 @@ class GameScreen extends Canvas {
 		}
 	}
 
-	private boolean blockExists(int x,int y,int z) {
+	private boolean pushableBlockExists(int x,int y,int z) {
 		if (x>=0 && x<WORLD_WIDTH && y>=0 && y<WORLD_WIDTH && z>=0 && z<WORLD_HEIGHT) {
-			if (crateWorld[x][y][z]!=0) {
+			if (crateWorld[x][y][z]==1) {
 				return true;
 			} else {
 				return false;
