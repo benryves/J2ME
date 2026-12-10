@@ -48,7 +48,18 @@ class GameScreen extends Canvas {
 
 	int viewAngle = 0;
 
+	static final int WORLD_WIDTH = 32;
+	static final int WORLD_HEIGHT = 8;
+	
+	static final int LEVEL_SIZE_X = 24;
+	static final int LEVEL_SIZE_Y = 32;
+	static final int LEVEL_SIZE_Z = 8;
+	
 	int[][][] crateWorld;
+	int renderMinX = 0;
+	int renderMaxX = LEVEL_SIZE_X - 1;
+	int renderMinY = 0;
+	int renderMaxY = LEVEL_SIZE_Y - 1;
 
 
 	Form gameForm;
@@ -94,17 +105,17 @@ class GameScreen extends Canvas {
 	void loadLevel(String name) {
 		
 		// Clear the old level
-		crateWorld = new int[32][32][9];
+		crateWorld = new int[WORLD_WIDTH][WORLD_WIDTH][WORLD_HEIGHT+1];
 		try {
 			InputStream levelData = getClass().getResourceAsStream("/levels/" + name + ".c3d");
 			
 			// Start/end coordinates
 			// For some reason, X and Y are reversed...
 			blockY = levelData.read();
-			blockX = 23 - levelData.read();
+			blockX = (LEVEL_SIZE_X-1) - levelData.read();
 			blockZ = levelData.read();
 			endY = levelData.read();
-			endX = 23 - levelData.read();
+			endX = (LEVEL_SIZE_X-1) - levelData.read();
 			endZ = levelData.read();
 			
 			// Data is RLE compressed, so decompress into a flat array
@@ -126,9 +137,9 @@ class GameScreen extends Canvas {
 			}
 			
 			// Expand the level data bytes into the world array
-			for (int o=0, x=23; x>=0; x--) {
-				for (int y=0; y<=31; y++, o++) {
-					for (int z=0, checkFactor=1; z<=7; z++, checkFactor<<=1) {
+			for (int o=0, x=(LEVEL_SIZE_X-1); x>=0; x--) {
+				for (int y=0; y<LEVEL_SIZE_Y; y++, o++) {
+					for (int z=0, checkFactor=1; z<LEVEL_SIZE_Z; z++, checkFactor<<=1) {
 						int levelFactor = uncompressed[o];	
 						if ((checkFactor&levelFactor)!=0) {
 							crateWorld[x][y][z] = 1;
@@ -145,8 +156,9 @@ class GameScreen extends Canvas {
 			
 			// Reset the viewing angle
 			viewAngle = 0;
+			rotateLevel(0);
 			
-			levelData.close();	
+			levelData.close();
 		} catch (IOException ex) { }
 	}
 	
@@ -170,9 +182,9 @@ class GameScreen extends Canvas {
 		} else if (keyAction == Canvas.DOWN) {
 			blockXTest=-1;
 		} else if (keyAction == Canvas.GAME_A) {
-			rotateLevel(true);
+			rotateLevel(-1);
 		} else if (keyAction == Canvas.GAME_B) {
-			rotateLevel(false);
+			rotateLevel(+1);
 		} else if (keyAction == Canvas.FIRE) {
 			heldPush = true;
 		}
@@ -220,7 +232,7 @@ class GameScreen extends Canvas {
 						} else {
 							serviceRepaints();
 							try {
-								Thread.sleep(50L);
+								Thread.sleep(100L);
 							} catch (InterruptedException interruptedException) { }
 						}
 					} while (moveZ>0 && crateWorld[moveX][moveY][moveZ-1]==0);
@@ -270,7 +282,7 @@ class GameScreen extends Canvas {
 	}
 
 	private boolean blockExists(int x,int y,int z) {
-		if (x>=0 && x<=31 && y>=0 && y<=31 && z>=0 && z<=8) {
+		if (x>=0 && x<WORLD_WIDTH && y>=0 && y<WORLD_WIDTH && z>=0 && z<WORLD_HEIGHT) {
 			if (crateWorld[x][y][z]!=0) {
 				return true;
 			} else {
@@ -281,42 +293,61 @@ class GameScreen extends Canvas {
 		}
 	}
 
-	void rotateLevel(boolean anticlockwise) {
-		int[][] rotateLevel;
-		rotateLevel = new int[32][32];
-		for (int z=0;z<8;z++) {
-			for (int x=0;x<32;x++) { for (int y=0;y<32;y++) {
-				rotateLevel[x][y]=crateWorld[x][y][z];
+	void rotateLevel(int direction) {
 		
-			}}
-			for (int x=0;x<32;x++) { for (int y=0;y<32;y++) {
-				if (anticlockwise) {
-					crateWorld[x][y][z]=rotateLevel[31-y][x];
+		renderMinX = WORLD_WIDTH - 1;
+		renderMaxX = 0;
+		renderMinY = WORLD_WIDTH - 1;
+		renderMaxY = 0;
+		
+		int[][] rotateLevel;
+		rotateLevel = new int[WORLD_WIDTH][WORLD_WIDTH];
+		for (int z=0;z<8;z++) {
+			for (int x=0;x<WORLD_WIDTH;x++) {
+				for (int y=0;y<WORLD_WIDTH;y++) {
+					rotateLevel[x][y]=crateWorld[x][y][z];
+				}
+			}
+			for (int x=0;x<WORLD_WIDTH;x++) { for (int y=0;y<WORLD_WIDTH;y++) {
+				if (direction < 0) {
+					crateWorld[x][y][z]=rotateLevel[(WORLD_WIDTH-1)-y][x];
+				} else if (direction > 0) {
+					crateWorld[x][y][z]=rotateLevel[y][(WORLD_WIDTH-1)-x];
 				} else {
-					crateWorld[x][y][z]=rotateLevel[y][31-x];
+					crateWorld[x][y][z]=rotateLevel[x][y];
+				}
+				if (crateWorld[x][y][z] != 0) {
+					if (x < renderMinX) renderMinX = x;
+					if (x > renderMaxX) renderMaxX = x;
+					if (y < renderMinY) renderMinY = y;
+					if (y > renderMaxY) renderMaxY = y;
 				}
 			}}
 		}
-		if (anticlockwise) {
+		if (direction < 0) {
 			int tempY = blockY;
-			blockY = 31-blockX;
+			blockY = (WORLD_WIDTH-1)-blockX;
 			blockX = tempY;
 			tempY = endY;
-			endY = 31-endX;
+			endY = (WORLD_WIDTH-1)-endX;
 			endX = tempY;
 			viewAngle++;
-		} else {
+		} else if (direction > 0) {
 			int tempX = blockX;
-			blockX = 31-blockY;
+			blockX = (WORLD_WIDTH-1)-blockY;
 			blockY = tempX;
 			tempX = endX;
-			endX = 31-endY;
+			endX = (WORLD_WIDTH-1)-endY;
 			endY = tempX;
 			viewAngle--;
 		}
+		viewAngle &= 3;
 		
-		viewAngle = viewAngle & 0x3;
-
+		// Pad the rendered area by one block to allow blocks pushed off the world to be drawn
+		if (renderMinX > 0) --renderMinX;
+		if (renderMaxX < WORLD_WIDTH - 1) ++renderMaxX;
+		if (renderMinY > 0) --renderMinY;
+		if (renderMaxY < WORLD_WIDTH - 1) ++renderMaxY;
 	}
 	
 
@@ -327,7 +358,7 @@ class GameScreen extends Canvas {
 		int canMove = 0;
 		int shiftZ = 0;
 
-		if (oldXTest>=0 && oldXTest<=31 && oldYTest>=0 && oldYTest<=31 && oldZTest>=0 && oldZTest<=8) {
+		if (oldXTest>=0 && oldXTest<WORLD_WIDTH && oldYTest>=0 && oldYTest<WORLD_WIDTH && oldZTest>=0 && oldZTest<=8) {
 			if (crateWorld[oldXTest][oldYTest][oldZTest]==0) {
 				if (oldZTest>0) {
 					if (crateWorld[oldXTest][oldYTest][oldZTest-1]!=0 || isMover) {
@@ -363,8 +394,8 @@ class GameScreen extends Canvas {
 		g.setColor(0);
 		g.fillRect(0,0,scrWidth,scrHeight);
 		for (int z=0; z<=8; z++) {
-			for (int x=31; x>=0; x--) {
-				for (int y=31; y>=0; y--) {
+			for (int x=renderMaxX; x>=renderMinX; x--) {
+				for (int y=renderMaxY; y>=renderMinY; y--) {
 					
 
 					if (crateWorld[x][y][z]!=0) {
