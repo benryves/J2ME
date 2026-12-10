@@ -828,7 +828,7 @@ public final class GameScreen extends Canvas implements Runnable {
 		}
 	}
 	
-	protected final void drawTriangle(Graphics g, int x0, int y0, int x1, int y1, int x2, int y2) {
+	/*protected final void drawTriangle(Graphics g, int x0, int y0, int x1, int y1, int x2, int y2) {
 		
 		g.drawLine(x0, y0, x1, y1);
 		g.drawLine(x0, y0, x2, y2);
@@ -892,10 +892,112 @@ public final class GameScreen extends Canvas implements Runnable {
 				}
 			}
 		}
-	}
+	}*/
 	
 	protected final void drawQuad(Graphics g, int x0, int y0, int x1, int y1, int x2, int y2, int x3, int y3) {
-		drawTriangle(g, x0, y0, x1, y1, x2, y2);
-		drawTriangle(g, x2, y2, x3, y3, x0, y0);
+		
+		// Stroke
+		g.drawLine(x0, y0, x1, y1);
+		g.drawLine(x1, y1, x2, y2);
+		g.drawLine(x2, y2, x3, y3);
+		g.drawLine(x3, y3, x0, y0);
+		
+		// If not filling, bail out
+		if (!this.fillTriangles) return;
+		
+		// Rotate points so that (x0, y0) is at the top
+		int s;
+		for (int r = 0; r < 3 && (y1 < y0 || y2 < y0 || y3 < y0); ++r) {
+			s = x0; x0 = x1; x1 = x2; x2 = x3; x3 = s;
+			s = y0; y0 = y1; y1 = y2; y2 = y3; y3 = s;
+		}
+		
+		// Calculate slopes of the four sides
+		int dx01 = (x1 - x0) << 16;
+		int dy01 = y1 - y0;
+		int m01 = 0;
+		if (dy01 != 0) m01 = dx01 / dy01;
+		
+		int dx03 = (x3 - x0) << 16;
+		int dy03 = y3 - y0;
+		int m03 = 0;
+		if (dy03 != 0) m03 = dx03 / dy03;
+		
+		int dx12 = (x2 - x1) << 16;
+		int dy12 = y2 - y1;
+		int m12 = 0;
+		if (dy12 != 0) m12 = dx12 / dy12;
+		
+		int dx23 = (x3 - x2) << 16;
+		int dy23 = y3 - y2;
+		int m23 = 0;
+		if (dy23 != 0) m23 = dx23 / dy23;
+		
+		// Progress counters for the three portions of each quad
+		int i0 = 0;
+		int i1 = 0;
+		int i2 = 0;
+		
+		// Position + left/right bounds of each scanline
+		int y, a, b;
+		
+		if (y1 < y3) {
+			
+			// Quad order A
+			
+			for (y = y0; y < y1; y++, i0++) {
+				if (y >= 0 && y < this.scrHeight) {
+					a = x0 + ((i0 * m01) >> 16);
+					b = x0 + ((i0 * m03) >> 16);
+					g.drawLine(a, y, b, y);
+				}
+			}
+			
+			for (y = y1; y < y3; y++, i0++, i1++) {
+				if (y >= 0 && y < this.scrHeight) {
+					a = x1 + ((i1 * m12) >> 16);
+					b = x0 + ((i0 * m03) >> 16);
+					g.drawLine(a, y, b, y);
+				}
+			}
+			
+			for (y = y3; y < y2; y++, i1++, i2++) {
+				if (y >= 0 && y < this.scrHeight) {
+					a = x1 + ((i1 * m12) >> 16);
+					b = x3 + ((i2 * m23) >> 16);
+					g.drawLine(a, y, b, y);
+				}
+			}
+		
+		} else {
+			
+			// Quad order B
+			
+			for (y = y0; y < y3; y++, i0++) {
+				if (y >= 0 && y < this.scrHeight) {
+					a = x0 + ((i0 * m01) >> 16);
+					b = x0 + ((i0 * m03) >> 16);
+					g.drawLine(a, y, b, y);
+				}
+			}
+			
+			for (y = y3; y < y1; y++, i0++, i1++) {
+				if (y >= 0 && y < this.scrHeight) {
+					a = x3 + ((i1 * m23) >> 16);
+					b = x0 + ((i0 * m01) >> 16);
+					g.drawLine(a, y, b, y);
+				}
+			}
+			
+			for (y = y1; y < y2; y++, i1++, i2++) {
+				if (y >= 0 && y < this.scrHeight) {
+					a = x1 + ((i2 * m12) >> 16);
+					b = x3 + ((i1 * m23) >> 16);
+					g.drawLine(a, y, b, y);
+				}
+			}
+			
+		}
+		
 	}
 }
