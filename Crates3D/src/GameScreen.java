@@ -23,8 +23,8 @@ import java.util.*;
 
 class GameScreen extends Canvas {
 
-	static Image[] crate;
-	static Image[] mover;
+	Image[] crate;
+	Image[] mover;
 
 
 	int scrWidth;
@@ -32,23 +32,23 @@ class GameScreen extends Canvas {
 	int scrXCentre;
 	int scrYCentre;
 
-	static int blockX;
-	static int blockY;
-	static int blockZ;
+	int blockX;
+	int blockY;
+	int blockZ;
 
-	static int endX;
-	static int endY;
-	static int endZ;
+	int endX;
+	int endY;
+	int endZ;
 	
 	private CommandListener listener;
 
-	static boolean useLargeImages;
+	boolean useLargeImages;
 
 	boolean heldPush = false;
 
 	int viewAngle = 0;
 
-	static int[][][] crateWorld;
+	int[][][] crateWorld;
 
 
 	Form gameForm;
@@ -59,7 +59,6 @@ class GameScreen extends Canvas {
 		scrXCentre = scrWidth/2;
 		scrYCentre = scrHeight/2;
 		loadImages((scrXCentre + scrYCentre) > 100);
-
 	}
 
 	public void setCommandListener(CommandListener l) {
@@ -67,7 +66,7 @@ class GameScreen extends Canvas {
 		listener = l;
 	}
 
-	static void loadImages(boolean large) {
+	void loadImages(boolean large) {
 		useLargeImages = large;
 		String s;
 		if (large) {
@@ -88,7 +87,7 @@ class GameScreen extends Canvas {
 
 	}
 	
-	static void toggleImageSize() {
+	void toggleImageSize() {
 		loadImages(!useLargeImages);
 	}
 
@@ -374,6 +373,7 @@ class GameScreen extends Canvas {
 				short b = levelToUnpack[i];
 				i++;
 				short l = levelToUnpack[i];
+				if (l == 0) l = 256;
 				for (short j=1; j<=l; j++) {
 					uncompressed[p] = b;
 					p++;

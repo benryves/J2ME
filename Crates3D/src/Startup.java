@@ -150,7 +150,7 @@ public class Startup extends MIDlet implements CommandListener {
 			}
 			display.setCurrent(canvas);
 		} else if (c==toggleSize) {
-			GameScreen.toggleImageSize();
+			canvas.toggleImageSize();
 			canvas.repaint();		
 		} else if (c==resetLevel) {
 			canvas.unpackLevel(crateLevels[levelNumber]);
