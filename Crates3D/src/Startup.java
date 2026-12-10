@@ -34,12 +34,12 @@ public class Startup extends MIDlet implements CommandListener {
 	
 	Command exitCommand = new Command("Quit", Command.EXIT, 0 );
 	Command resumeGame = new Command("Resume",Command.ITEM,0);
-	Command newGame = new Command("New Game",Command.ITEM,1);
+	Command newGame = new Command("Start",Command.ITEM,1);
 	Command aboutGame = new Command("About",Command.ITEM,1);
 
 	Command returnMain = new Command("Quit",Command.BACK,0);
 
-	Command resetLevel = new Command("Reset Level",Command.ITEM,0);
+	Command resetLevel = new Command("Reset",Command.ITEM,0);
 	Command selectLevel = new Command("Select Level",Command.ITEM,0);
 
 	Command toggleSize = new Command("Block Size",Command.ITEM,0);
