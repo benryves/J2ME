@@ -90,7 +90,14 @@ public final class GameScreen extends Canvas implements Runnable {
 	int[] faceFromAngleRY = new int[] { FACE_FRONT, FACE_LEFT, FACE_BACK, FACE_RIGHT };
 	int[] faceFromAngleRX = new int[] { -1, FACE_BOTTOM, -1, FACE_TOP };
 	
-	int[] stickerPalette = new int[] { 0xFFFFFF, 0x000099, 0x009900, 0xFFFF66, 0xFF6633, 0xCC0000 };
+	int[] stickerPalette = new int[] {
+		0x009B48, // RIGHT (Green)
+		0x0046AD, // LEFT (Blue)
+		0xFFFFFF, // BOTTOM (White)
+		0xFFD500, // TOP (Yellow)
+		0xFF5800, // BACK (Orange)
+		0xB71234  // FRONT (Red)
+	};
 	
 	int maxQuadCount = 64;
 	
