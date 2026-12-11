@@ -948,10 +948,16 @@ public final class GameScreen extends Canvas implements Runnable {
 		// Position + left/right bounds of each scanline
 		int y, a, b;
 		
-		if (y1 < y3) {
+		// The points of the quad can lie in one of four orders from top to bottom:
+		//     0, 1, 2, 3
+		//     0, 1, 3, 2
+		//     0, 3, 1, 2
+		//     0, 3, 2, 1
+		
+		if (y3 > y1 || y3 > y2) {
+			// 0, 1, ?, ?
 			
-			// Quad order A
-			
+			// 0->1
 			for (y = y0; y < y1; y++, i0++) {
 				if (y >= 0 && y < this.scrHeight) {
 					a = x0 + ((i0 * m01) >> 16);
@@ -960,26 +966,53 @@ public final class GameScreen extends Canvas implements Runnable {
 				}
 			}
 			
-			for (y = y1; y < y3; y++, i0++, i1++) {
-				if (y >= 0 && y < this.scrHeight) {
-					a = x1 + ((i1 * m12) >> 16);
-					b = x0 + ((i0 * m03) >> 16);
-					g.drawLine(a, y, b, y);
+			if (y2 < y3) {
+				// 0, 1, 2, 3
+				
+				// 1->2
+				for (y = y1; y < y2; y++, i0++, i1++) {
+					if (y >= 0 && y < this.scrHeight) {
+						a = x0 + ((i0 * m03) >> 16);
+						b = x1 + ((i1 * m12) >> 16);
+						g.drawLine(a, y, b, y);
+					}
+				}
+				
+				// 2->3
+				for (y = y2; y < y3; y++, i0++, i2++) {
+					if (y >= 0 && y < this.scrHeight) {
+						a = x0 + ((i0 * m03) >> 16);
+						b = x2 + ((i2 * m23) >> 16);
+						g.drawLine(a, y, b, y);
+					}
+				}
+				
+			} else {
+				// 0, 1, 3, 2
+				
+				// 1->3
+				for (y = y1; y < y3; y++, i0++, i1++) {
+					if (y >= 0 && y < this.scrHeight) {
+						a = x0 + ((i0 * m03) >> 16);
+						b = x1 + ((i1 * m12) >> 16);
+						g.drawLine(a, y, b, y);
+					}
+				}
+				
+				// 3->2
+				for (y = y3; y < y2; y++, i1++, i2++) {
+					if (y >= 0 && y < this.scrHeight) {
+						a = x1 + ((i1 * m12) >> 16);
+						b = x3 + ((i2 * m23) >> 16);
+						g.drawLine(a, y, b, y);
+					}
 				}
 			}
 			
-			for (y = y3; y < y2; y++, i1++, i2++) {
-				if (y >= 0 && y < this.scrHeight) {
-					a = x1 + ((i1 * m12) >> 16);
-					b = x3 + ((i2 * m23) >> 16);
-					g.drawLine(a, y, b, y);
-				}
-			}
-		
 		} else {
+			// 0, 3, ?, ?
 			
-			// Quad order B
-			
+			// 0->3
 			for (y = y0; y < y3; y++, i0++) {
 				if (y >= 0 && y < this.scrHeight) {
 					a = x0 + ((i0 * m01) >> 16);
@@ -988,23 +1021,50 @@ public final class GameScreen extends Canvas implements Runnable {
 				}
 			}
 			
-			for (y = y3; y < y1; y++, i0++, i1++) {
-				if (y >= 0 && y < this.scrHeight) {
-					a = x3 + ((i1 * m23) >> 16);
-					b = x0 + ((i0 * m01) >> 16);
-					g.drawLine(a, y, b, y);
+			if (y1 < y2) {
+				// 0, 3, 1, 2
+				
+				// 3->1
+				for (y = y3; y < y1; y++, i0++, i1++) {
+					if (y >= 0 && y < this.scrHeight) {
+						a = x0 + ((i0 * m01) >> 16);
+						b = x3 + ((i1 * m23) >> 16);
+						g.drawLine(a, y, b, y);
+					}
+				}
+				
+				// 1->2
+				for (y = y1; y < y2; y++, i1++, i2++) {
+					if (y >= 0 && y < this.scrHeight) {
+						a = x3 + ((i1 * m23) >> 16);
+						b = x1 + ((i2 * m12) >> 16);
+						g.drawLine(a, y, b, y);
+					}
+				}
+				
+			} else {
+				// 0, 3, 2, 1
+				
+				// 3->2
+				for (y = y3; y < y2; y++, i0++, i1++) {
+					if (y >= 0 && y < this.scrHeight) {
+						a = x0 + ((i0 * m01) >> 16);
+						b = x3 + ((i1 * m23) >> 16);
+						g.drawLine(a, y, b, y);
+					}
+				}
+				
+				// 2->1
+				for (y = y2; y < y1; y++, i0++, i2++) {
+					if (y >= 0 && y < this.scrHeight) {
+						a = x0 + ((i0 * m01) >> 16);
+						b = x2 + ((i2 * m12) >> 16);
+						g.drawLine(a, y, b, y);
+					}
 				}
 			}
-			
-			for (y = y1; y < y2; y++, i1++, i2++) {
-				if (y >= 0 && y < this.scrHeight) {
-					a = x1 + ((i2 * m12) >> 16);
-					b = x3 + ((i1 * m23) >> 16);
-					g.drawLine(a, y, b, y);
-				}
-			}
-			
 		}
+		
 		
 	}
 }
