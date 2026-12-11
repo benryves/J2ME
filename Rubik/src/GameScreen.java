@@ -23,6 +23,7 @@ public final class GameScreen extends Canvas implements Runnable {
 	int selectedFace;
 	int selectedStickerX;	
 	int selectedStickerY;
+	int cursorVisible;
 	
 	Thread thread;
 	
@@ -458,6 +459,8 @@ public final class GameScreen extends Canvas implements Runnable {
 			
 			if (this.sliceRotateAmount > 0) this.sliceRotateAmount--;
 			if (this.sliceRotateAmount < 0) this.sliceRotateAmount++;
+			
+			if (this.cursorVisible > 0) this.cursorVisible--;
 		}
 		
 		// Handle face selection
@@ -569,6 +572,9 @@ public final class GameScreen extends Canvas implements Runnable {
 		int yd = 0;
 		int zd = 0;
 		
+		int cursorX = -1;
+		int cursorY = -1;
+		
 		boolean sliceIsRotating = false;
 
 		for (int faceIndex = 0; faceIndex < 6; ++faceIndex) {
@@ -625,7 +631,7 @@ public final class GameScreen extends Canvas implements Runnable {
 					
 					int stickerColour = this.stickerPalette[this.cubeStickers[faceIndex][stickerX + 1][stickerY + 1]];
 					{
-						int shade = (int)this.rotatedNormal[2];
+						int shade = (int)((this.rotatedNormal[2] + 256) / 2);
 						
 						int b = ((stickerColour & 0xFF) * shade) / 256;
 						stickerColour >>= 8;
@@ -641,18 +647,6 @@ public final class GameScreen extends Canvas implements Runnable {
 						if (b > 255) b = 255;
 						
 						stickerColour = (r << 16) + (g << 8) + b;
-					}
-					
-					if (((lastTickTime / 256) & 1) == 0) {
-						/*if (sliceIsRotating) {
-							stickerColour = 0xFF00FF;
-						}*/
-					} else {
-						if (faceIndex == this.selectedFace) {
-							if (stickerX == this.selectedStickerX && stickerY == this.selectedStickerY) {
-								stickerColour = this.stickerPalette[this.cubeStickers[faceIndex][stickerX + 1][stickerY + 1]];
-							}
-						}
 					}
 					
 					// Project to the screen and enqueue the quad
@@ -690,6 +684,18 @@ public final class GameScreen extends Canvas implements Runnable {
 							this.zBuffer[this.quadListIndex][1] = depth;
 							this.quadListIndex++;
 						}
+						
+						// Is it the selected sticker?
+						if (cursorVisible > 0 && sliceRotateAmount == 0 && faceIndex == this.selectedFace && stickerX == this.selectedStickerX && stickerY == this.selectedStickerY) {
+							this.quadVertices[0][x] = stickerX * 64 * xd;
+							this.quadVertices[0][y] = stickerY * 64 * yd;
+							this.quadVertices[0][z] = stickerZ * zd;
+							transformVertex(this.quadVertices[0], this.quadVerticesTransformed[0], sliceIsRotating ? this.sliceRotateMatrix : this.cubeRotateMatrix);
+							this.quadVerticesTransformed[0][2] += this.cameraDistance;
+							long projectZ = quadVerticesTransformed[0][2] * 256L;
+							cursorX = (int)(this.scrXCentre + quadVerticesTransformed[0][0] * this.viewportSize / projectZ);
+							cursorY = (int)(this.scrYCentre + quadVerticesTransformed[0][1] * this.viewportSize / projectZ);
+						}
 					}
 				}
 			}
@@ -704,6 +710,24 @@ public final class GameScreen extends Canvas implements Runnable {
 				drawQuad(paramGraphics, this.quadList[j][0], this.quadList[j][1], this.quadList[j][2], this.quadList[j][3], this.quadList[j][4], this.quadList[j][5], this.quadList[j][6], this.quadList[j][7]);
 			}
 		}
+		
+		if (cursorVisible > 0 && sliceRotateAmount == 0) {
+			
+			int cursorSize = viewportSize / 8192;
+			if (cursorSize < 3) cursorSize = 3;
+			if (cursorSize > 20) cursorSize = 20;
+			
+			paramGraphics.setColor(0);
+			for (int i = -1; i <= +1; ++i) {
+				paramGraphics.drawLine(cursorX - cursorSize - 1, cursorY + i, cursorX + cursorSize + 1, cursorY + i);
+				paramGraphics.drawLine(cursorX + i, cursorY - cursorSize - 1, cursorX + i, cursorY + cursorSize + 1);
+			}
+			
+			paramGraphics.setColor(this.stickerPalette[this.cubeStickers[this.selectedFace][this.selectedStickerX + 1][this.selectedStickerY + 1]]);
+			paramGraphics.drawLine(cursorX - cursorSize, cursorY, cursorX + cursorSize, cursorY);
+			paramGraphics.drawLine(cursorX, cursorY - cursorSize, cursorX, cursorY + cursorSize);
+		}
+		
 		graphics.drawImage(this.bufferImage, 0, 0, 20);
 	}
 	
@@ -816,10 +840,14 @@ public final class GameScreen extends Canvas implements Runnable {
 				}
 			} else if (gameAction == Canvas.FIRE) {
 				this.fireHeld = true;
+				this.cursorVisible = 1;
 			} else if (gameAction == Canvas.GAME_A) {
 				rotateSelectedStickerR(+1);
 			} else if (gameAction == Canvas.GAME_B) {
 				rotateSelectedStickerR(-1);
+			}
+			if (this.cursorVisible > 0) {
+				this.cursorVisible = 500;
 			}
 		}
 	}
