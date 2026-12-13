@@ -182,7 +182,7 @@ public final class GameScreen extends Canvas implements Runnable {
 			}
 			
 			try {
-				Thread.sleep(1L);
+				Thread.sleep(10);
 			} catch (InterruptedException interruptedException) {}
 		}
 	}
@@ -467,6 +467,8 @@ public final class GameScreen extends Canvas implements Runnable {
 	
 	final void tick(long currentTime) {
 		
+		if (this.fireHeld && this.cursorVisible == 0) this.cursorVisible = 1;
+		
 		// Update rotation amount
 		for (; this.lastTickTime < currentTime; this.lastTickTime += 10L) {
 			
@@ -493,7 +495,7 @@ public final class GameScreen extends Canvas implements Runnable {
 				}
 			}
 			
-			if (this.cursorVisible > 0) this.cursorVisible--;
+			if (this.cursorVisible > 0 && !this.fireHeld) this.cursorVisible--;
 		}
 		
 		// Handle face selection
@@ -1135,6 +1137,7 @@ public final class GameScreen extends Canvas implements Runnable {
 		if (this.shufflesPending > 0) {
 			this.shufflesPending = 0;
 		} else {
+			this.fireHeld = false;
 			this.shufflesPending = 25;
 			this.cursorVisible = 0;
 		}
@@ -1150,6 +1153,16 @@ public final class GameScreen extends Canvas implements Runnable {
 			int direction = (this.shuffler.nextInt() & 2) - 1;
 			rotateStickers(this.sliceRotateAxis, this.sliceRotateIndex, direction);
 			this.sliceRotateAmount = -63 * direction;
+		}
+	}
+	
+	void select() {
+		if (!this.fireHeld && this.shufflesPending == 0) {
+			this.fireHeld = true;
+			this.cursorVisible = 1;
+		} else {
+			this.fireHeld = false;
+			this.cursorVisible = 0;
 		}
 	}
 }
