@@ -25,8 +25,6 @@ public final class GameScreen extends Canvas implements Runnable {
 	int selectedStickerY;
 	int cursorVisible;
 	
-	Thread thread;
-	
 	int cameraDistance = 350;
 	
 	int sliceRotateAxis = 0;
@@ -82,8 +80,6 @@ public final class GameScreen extends Canvas implements Runnable {
 	long[][] rotateYMatrix = new long[3][3];
 	long[][] rotateXMatrix = new long[3][3];
 	long[][] rotateSMatrix = new long[3][3];
-	
-	long lastTickTime = System.currentTimeMillis();
 	
 	int[][][] cubeStickers = new int[6][3][3];
 	int[][][][] cubeLocations = new int[6][3][3][3];
@@ -154,13 +150,25 @@ public final class GameScreen extends Canvas implements Runnable {
 				}
 			}
 		}
-		
+	}
+	
+	Thread thread;
+	boolean threadRunning = true;
+	long lastTickTime;
+	
+	protected void showNotify() {
+		this.lastTickTime = System.currentTimeMillis();
+		this.threadRunning = true;
 		this.thread = new Thread(this);
 		this.thread.start();
 	}
 	
+	protected void hideNotify() {
+		this.threadRunning = false;
+	}
+	
 	public final void run() {
-		while (true) {
+		while (this.threadRunning) {
 			tick(System.currentTimeMillis());
 			repaint();
 			try {
@@ -1094,7 +1102,18 @@ public final class GameScreen extends Canvas implements Runnable {
 				}
 			}
 		}
+	}
+	
+	void shuffle() {
 		
-		
+		if (this.sliceRotateAmount == 0) {
+			Random r = new Random(System.currentTimeMillis());
+			this.sliceRotateAxis = (r.nextInt() & 255) * 3 / 255;
+			this.sliceRotateIndex = ((r.nextInt() & 255) * 3 / 255) - 1;
+			int direction = (r.nextInt() & 2) - 1;
+			
+			rotateStickers(this.sliceRotateAxis, this.sliceRotateIndex, direction);
+			this.sliceRotateAmount = direction * -63;
+		}
 	}
 }
