@@ -169,8 +169,18 @@ public final class GameScreen extends Canvas implements Runnable {
 	
 	public final void run() {
 		while (this.threadRunning) {
+			
+			// Basic update and repaint
 			tick(System.currentTimeMillis());
 			repaint();
+			
+			// Is there a shuffle pending?
+			if (this.shufflesPending > 0 && this.sliceRotateAmount == 0) {
+				serviceRepaints();
+				shuffleSlice();
+				--this.shufflesPending;
+			}
+			
 			try {
 				Thread.sleep(1L);
 			} catch (InterruptedException interruptedException) {}
@@ -474,6 +484,14 @@ public final class GameScreen extends Canvas implements Runnable {
 			
 			if (this.sliceRotateAmount > 0) this.sliceRotateAmount--;
 			if (this.sliceRotateAmount < 0) this.sliceRotateAmount++;
+			
+			// Speed up slice rotation when shuffling
+			if (this.shufflesPending > 0) {
+				for (int i = 0; i <= this.shufflesPending / 10; ++i) {
+					if (this.sliceRotateAmount > 0) this.sliceRotateAmount--;
+					if (this.sliceRotateAmount < 0) this.sliceRotateAmount++;
+				}
+			}
 			
 			if (this.cursorVisible > 0) this.cursorVisible--;
 		}
@@ -860,7 +878,11 @@ public final class GameScreen extends Canvas implements Runnable {
 			rotateSelectedStickerR(-1);
 		}
 		if (this.cursorVisible > 0) {
-			this.cursorVisible = 500;
+			if (this.shufflesPending > 0) {
+				this.cursorVisible = 0;
+			} else {
+				this.cursorVisible = 500;
+			}
 		}
 	}
 	
@@ -1107,8 +1129,18 @@ public final class GameScreen extends Canvas implements Runnable {
 	}
 	
 	Random shuffler;
+	int shufflesPending = 0;
 	
 	void shuffle() {
+		if (this.shufflesPending > 0) {
+			this.shufflesPending = 0;
+		} else {
+			this.shufflesPending = 25;
+			this.cursorVisible = 0;
+		}
+	}
+	
+	void shuffleSlice() {
 		if (this.sliceRotateAmount == 0) {
 			if (this.shuffler == null) {
 				this.shuffler = new Random(System.currentTimeMillis());
