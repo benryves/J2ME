@@ -19,3 +19,13 @@ When toggled on pressing a direction key will rotate the slice as if `Fire` was 
 Choose "Select" from the menu again to deselect the current facelet.
 
 Pressing `A` or `B` will rotate the face that the selected facelet is on clockwise or anticlockwise.
+
+## Changes in 1.1
+
+1.0 was never formally released as it wasn't finished, but it was still accessible if you knew where to look.
+
+* Layers can be rotated around all three axes whereas previously they could only be rotated around the Y axis.
+* 3D engine improved with higher precision and better sorting (less wobbly/flickery).
+* Facelets are rendered as single quads instead of pairs of triangles for both a performance and image quality boost.
+* Selected facelet is indicated with a cursor instead of a brighter colour.
+* Shuffle feature has been added (previously facelets were simply randomly assigned).

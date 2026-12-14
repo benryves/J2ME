@@ -55,3 +55,9 @@ If there is nothing in its path, acid will move and not be used up.
 ### ![](img/tiles/rotating_gate.png) Rotating Gate
 When fired through the gap, these will rotate 90 degrees.  
 When hit on the side, the laser will be blocked.
+
+## Changes in 1.1
+
+* Mirror blocks can now be shot into each other and will combine into a single movable mirror block.
+* Alternate tile sets (20×20, 8×8, 8×7) to complement default 10×10 set and better fit devices with different screen sizes.
+* New title screen graphic and better level selection screen.

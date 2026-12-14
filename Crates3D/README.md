@@ -20,5 +20,12 @@ Crates will only move if they are on top of something else.
 Use the `A` and `B` keys to rotate the view.
 
 On a phone, the movement keys are usually `2`, `4`, `6` and `8` and the `A` and `B` keys are either `1` and `3` or `7` and `9`.
-Fire is typically `5`.
-Just have a look around and see what the keys do!
+`Fire` is typically `5`.
+
+## Changes in 1.1
+
+* You can no longer move diagonally through a "ceiling".
+* The target crate can no longer be pushed around like other moveable crates.
+* When crates drop into pits or off the world they animate rather than instantly snapping into position or disappearing.
+* Lighting angle is properly reset between levels.
+* New title screen.

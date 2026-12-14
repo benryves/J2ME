@@ -18,3 +18,8 @@ Its backface culling and depth-sorting are quite inaccurate, probably due to the
 |`A`/`B`       |Look up or down.             |
 |`C`           |Toggle backface culling.     |
 |`D`           |Toggle statistics display.   |
+
+## Changes in 1.1
+
+* No longer crashes on devices with large screens.
+* Framerate is capped so it doesn't run too fast on anything but the lowest-end phones.
