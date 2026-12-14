@@ -25,7 +25,7 @@ On a phone, the movement keys are usually `2`, `4`, `6` and `8` and the `A` and 
 ## Changes in 1.1
 
 * You can no longer move diagonally through a "ceiling".
-* The target crate can no longer be pushed around like other moveable crates.
+* The target crate can no longer be pushed around like other movable crates.
 * When crates drop into pits or off the world they animate rather than instantly snapping into position or disappearing.
 * Lighting angle is properly reset between levels.
 * New title screen.
