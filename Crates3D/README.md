@@ -3,6 +3,8 @@
 A puzzle game for J2ME phones based on [Badja's TI-83 game of the same name](https://www.ticalc.org/archives/files/fileinfo/192/19267.html).
 This should run on just about any handset supporting J2ME applications.
 
+[![](img/still.png)](img/animated.gif)
+
 The idea is to navigate from one end of the course to the other - from one green block to the other.
 Gaps, drops and climbs make this a tricky job - fortunately you can shunt other blocks around!
 You can also rotate the view in 90° increments.

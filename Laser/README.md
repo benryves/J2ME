@@ -3,6 +3,8 @@
 A conversion of [_LaserStrike_ by Kevin Ng](https://www.lavasurfer.com/kevin-ng/games.html#laser)
 with the levels from [Badja's TI-83 version](https://www.ticalc.org/archives/files/fileinfo/63/6390.html).
 
+[![](img/still.png)](img/animated.gif)
+
 The aim of the game is to shoot the yellow iris twice - once to open it, once to complete the level.
 
 ## Gameplay
