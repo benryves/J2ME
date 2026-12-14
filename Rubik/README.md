@@ -1,6 +1,6 @@
 # Rubik
 
-A virtual 3D [Rubik's cube](https://en.wikipedia.org/wiki/Rubik%27s_Cube) for J2ME handseets.
+A virtual 3D [Rubik's cube](https://en.wikipedia.org/wiki/Rubik%27s_Cube) for J2ME handsets.
 
 [![](img/still.png)](img/animated.gif)
 
